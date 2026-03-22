@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Portfolio — CBM Shahdol, RIL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --card: #1a1e2a;
+    --border: #252a38;
+    --accent: #e8a020;
+    --accent2: #c0392b;
+    --text: #e2e6f0;
+    --muted: #6b7494;
+    --green: #27ae60;
+    --blue: #2980b9;
+  }
+  body.light-mode {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --border: #dde1ea;
+    --accent: #c87d0e;
+    --accent2: #c0392b;
+    --text: #1a1e2a;
+    --muted: #6b7080;
+    --green: #1e8a4a;
+    --blue: #1a6fa8;
+  }
+  body.light-mode .sidebar { box-shadow: 2px 0 8px rgba(0,0,0,.08); }
+  body.light-mode .card { box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  body.light-mode input, body.light-mode textarea, body.light-mode select { background:#f9fafb; }
+  body.light-mode .lock-box { box-shadow: 0 8px 32px rgba(0,0,0,.12); }
+  body.light-mode .stat-card { box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  body.light-mode #lockScreen { background:#f0f2f5; }
+  * { margin:0; padding:0; box-sizing:border-box; transition:background-color .2s, color .2s, border-color .2s; }
+  body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; left:0; top:0; width:240px; height:100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display:flex; flex-direction:column;
+    z-index:100;
+  }
+  .logo {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-shield {
+    font-family:'Bebas Neue'; font-size:11px; letter-spacing:3px;
+    color:var(--accent); margin-bottom:4px;
+  }
+  .logo-name {
+    font-family:'Bebas Neue'; font-size:22px; letter-spacing:1px; line-height:1.1;
+    color:var(--text);
+  }
+  .logo-role {
+    font-size:10px; color:var(--muted); margin-top:4px; letter-spacing:1px;
+  }
+  .ril-badge {
+    display:inline-block; background:var(--accent); color:#000;
+    font-family:'IBM Plex Mono'; font-size:9px; font-weight:500;
+    padding:2px 7px; border-radius:2px; margin-top:6px; letter-spacing:1px;
+  }
+  .nav { flex:1; padding:16px 0; overflow-y:auto; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px;
+    padding:11px 20px; cursor:pointer; font-size:13px; font-weight:500;
+    color:var(--muted); transition:all .2s; border-left:3px solid transparent;
+  }
+  .nav-item:hover { color:var(--text); background:rgba(255,255,255,.03); }
+  .nav-item.active { color:var(--accent); border-left-color:var(--accent); background:rgba(232,160,32,.06); }
+  .nav-icon { font-size:16px; width:20px; text-align:center; }
+  .sidebar-footer {
+    padding:16px 20px;
+    border-top:1px solid var(--border);
+    font-size:10px; color:var(--muted); line-height:1.6;
+  }
+
+  /* MAIN */
+  .main { margin-left:240px; padding:32px; min-height:100vh; }
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* HEADERS */
+  .page-header { margin-bottom:28px; }
+  .page-title {
+    font-family:'Bebas Neue'; font-size:36px; letter-spacing:1px;
+    color:var(--text); line-height:1;
+  }
+  .page-subtitle { font-size:13px; color:var(--muted); margin-top:4px; }
+  .accent-line { width:40px; height:3px; background:var(--accent); margin:10px 0; }
+
+  /* CARDS */
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:22px;
+  }
+  .card-title {
+    font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:2px;
+    color:var(--accent); text-transform:uppercase; margin-bottom:16px;
+  }
+
+  /* DASHBOARD */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border); border-radius:8px;
+    padding:20px; position:relative; overflow:hidden;
+  }
+  .stat-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  }
+  .stat-card.s1::before { background:var(--accent); }
+  .stat-card.s2::before { background:var(--green); }
+  .stat-card.s3::before { background:var(--blue); }
+  .stat-card.s4::before { background:var(--accent2); }
+  .stat-num { font-family:'Bebas Neue'; font-size:42px; color:var(--text); line-height:1; }
+  .stat-label { font-size:11px; color:var(--muted); margin-top:4px; letter-spacing:1px; text-transform:uppercase; }
+
+  .dash-grid { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; }
+
+  .log-item {
+    padding:12px 0; border-bottom:1px solid var(--border);
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .log-item:last-child { border-bottom:none; }
+  .log-date {
+    font-family:'IBM Plex Mono'; font-size:10px; color:var(--accent);
+    min-width:80px; padding-top:2px;
+  }
+  .log-content { flex:1; }
+  .log-title { font-size:13px; font-weight:500; color:var(--text); margin-bottom:3px; }
+  .log-desc { font-size:12px; color:var(--muted); line-height:1.5; }
+  .log-tags { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .tag {
+    font-size:10px; padding:2px 8px; border-radius:3px; font-family:'IBM Plex Mono';
+    letter-spacing:.5px;
+  }
+  .tag-patrol { background:rgba(39,174,96,.15); color:#27ae60; }
+  .tag-coord { background:rgba(232,160,32,.15); color:#e8a020; }
+  .tag-report { background:rgba(41,128,185,.15); color:#2980b9; }
+  .tag-incident { background:rgba(192,57,43,.15); color:#e74c3c; }
+  .tag-training { background:rgba(155,89,182,.15); color:#9b59b6; }
+  .tag-admin { background:rgba(127,140,141,.15); color:#95a5a6; }
+  .tag-gate { background:rgba(230,126,34,.15); color:#e67e22; }
+
+  /* FORM STYLES */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { margin-bottom:16px; }
+  .form-group.full { grid-column:1/-1; }
+  label { display:block; font-size:11px; color:var(--muted); margin-bottom:6px; letter-spacing:1px; text-transform:uppercase; font-family:'IBM Plex Mono'; }
+  input, textarea, select {
+    width:100%; background:var(--bg); border:1px solid var(--border);
+    color:var(--text); font-family:'IBM Plex Sans'; font-size:13px;
+    padding:10px 12px; border-radius:6px; outline:none;
+    transition:border-color .2s;
+  }
+  input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+  textarea { resize:vertical; min-height:100px; line-height:1.6; }
+  select option { background:var(--card); }
+
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 20px; border-radius:6px; font-size:13px; font-weight:500;
+    cursor:pointer; border:none; font-family:'IBM Plex Sans';
+    transition:all .2s; letter-spacing:.3px;
+  }
+  .btn-primary { background:var(--accent); color:#000; }
+  .btn-primary:hover { background:#f0a820; transform:translateY(-1px); }
+  .btn-secondary { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-danger { background:var(--accent2); color:#fff; }
+  .btn-green { background:var(--green); color:#fff; }
+  .btn-blue { background:var(--blue); color:#fff; }
+
+  /* WORK LOG TABLE */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th {
+    text-align:left; padding:10px 14px;
+    font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:1px;
+    color:var(--muted); border-bottom:2px solid var(--border); text-transform:uppercase;
+  }
+  td { padding:12px 14px; border-bottom:1px solid var(--border); font-size:13px; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+  .actions { display:flex; gap:8px; }
+  .btn-sm {
+    padding:4px 10px; font-size:11px; border-radius:4px;
+    cursor:pointer; border:none; font-family:'IBM Plex Sans'; font-weight:500;
+    transition:all .15s;
+  }
+  .btn-sm-edit { background:rgba(41,128,185,.2); color:#2980b9; }
+  .btn-sm-del { background:rgba(192,57,43,.2); color:#e74c3c; }
+  .btn-sm-view { background:rgba(39,174,96,.2); color:#27ae60; }
+
+  /* FILTER BAR */
+  .filter-bar { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+  .filter-bar input, .filter-bar select { width:auto; flex:1; min-width:140px; }
+
+  /* PROFILE */
+  .profile-hero {
+    background: linear-gradient(135deg, #13161e 0%, #1a1e2a 100%);
+    border:1px solid var(--border); border-radius:8px; padding:32px;
+    display:flex; gap:28px; align-items:center; margin-bottom:24px;
+    position:relative; overflow:hidden;
+  }
+  .profile-hero::before {
+    content:''; position:absolute; top:0; right:0; width:300px; height:100%;
+    background:radial-gradient(ellipse at right, rgba(232,160,32,.08) 0%, transparent 70%);
+  }
+  .profile-avatar {
+    width:90px; height:90px; border-radius:50%;
+    background:linear-gradient(135deg, var(--accent), #f39c12);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue'; font-size:36px; color:#000; flex-shrink:0;
+  }
+  .profile-info h2 { font-family:'Bebas Neue'; font-size:30px; letter-spacing:1px; }
+  .profile-roles { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .role-badge {
+    background:rgba(232,160,32,.12); border:1px solid rgba(232,160,32,.3);
+    color:var(--accent); font-size:11px; padding:4px 12px; border-radius:20px;
+    font-family:'IBM Plex Mono'; letter-spacing:.5px;
+  }
+  .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .info-row { display:flex; padding:10px 0; border-bottom:1px solid var(--border); }
+  .info-row:last-child { border-bottom:none; }
+  .info-key { width:160px; font-size:12px; color:var(--muted); flex-shrink:0; }
+  .info-val { font-size:13px; color:var(--text); font-weight:500; }
+
+  /* REPORT */
+  .report-options { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:24px; }
+  .report-type-card {
+    background:var(--card); border:2px solid var(--border); border-radius:8px;
+    padding:20px; cursor:pointer; transition:all .2s; text-align:center;
+  }
+  .report-type-card:hover { border-color:var(--accent); }
+  .report-type-card.selected { border-color:var(--accent); background:rgba(232,160,32,.06); }
+  .report-icon { font-size:28px; margin-bottom:8px; }
+  .report-name { font-size:13px; font-weight:600; color:var(--text); }
+  .report-desc { font-size:11px; color:var(--muted); margin-top:4px; }
+
+  #reportPreview {
+    background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:24px; margin-top:20px; display:none;
+    font-family:'IBM Plex Mono'; font-size:12px; line-height:1.8;
+    color:var(--text); white-space:pre-wrap; max-height:500px; overflow-y:auto;
+  }
+
+  /* GALLERY */
+  .gallery-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .gallery-card {
+    background:var(--card); border:1px solid var(--border); border-radius:8px;
+    overflow:hidden; transition:transform .2s;
+  }
+  .gallery-card:hover { transform:translateY(-3px); }
+  .gallery-thumb {
+    width:100%; height:140px;
+    background:linear-gradient(135deg, var(--surface), var(--border));
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px; border-bottom:1px solid var(--border);
+  }
+  .gallery-info { padding:12px; }
+  .gallery-name { font-size:13px; font-weight:500; margin-bottom:3px; }
+  .gallery-meta { font-size:11px; color:var(--muted); }
+
+  /* ACHIEVEMENTS */
+  .ach-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .ach-card {
+    background:var(--card); border:1px solid var(--border); border-radius:8px;
+    padding:18px; display:flex; gap:14px; align-items:flex-start;
+  }
+  .ach-icon {
+    width:44px; height:44px; border-radius:8px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .ach-gold { background:rgba(232,160,32,.15); }
+  .ach-green { background:rgba(39,174,96,.15); }
+  .ach-blue { background:rgba(41,128,185,.15); }
+  .ach-red { background:rgba(192,57,43,.15); }
+  .ach-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:4px; }
+  .ach-desc { font-size:12px; color:var(--muted); line-height:1.5; }
+  .ach-date { font-size:10px; color:var(--accent); font-family:'IBM Plex Mono'; margin-top:6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.7);
+    z-index:999; align-items:center; justify-content:center;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--card); border:1px solid var(--border); border-radius:10px;
+    padding:28px; width:90%; max-width:680px; max-height:90vh; overflow-y:auto;
+    position:relative;
+  }
+  .modal-title { font-family:'Bebas Neue'; font-size:24px; margin-bottom:20px; }
+  .modal-close {
+    position:absolute; top:16px; right:16px;
+    background:transparent; border:none; color:var(--muted);
+    font-size:20px; cursor:pointer;
+  }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--green); color:#fff; padding:12px 20px;
+    border-radius:8px; font-size:13px; font-weight:500; z-index:9999;
+    transform:translateY(80px); opacity:0; transition:all .3s;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border:2px dashed var(--border); border-radius:8px; padding:32px;
+    text-align:center; cursor:pointer; transition:border-color .2s;
+  }
+  .upload-zone:hover { border-color:var(--accent); }
+  .upload-icon { font-size:32px; margin-bottom:8px; }
+  .upload-text { font-size:13px; color:var(--muted); }
+
+  /* TIMELINE */
+  .timeline { position:relative; padding-left:24px; }
+  .timeline::before {
+    content:''; position:absolute; left:7px; top:8px; bottom:8px;
+    width:2px; background:var(--border);
+  }
+  .tl-item { position:relative; padding:0 0 24px 20px; }
+  .tl-dot {
+    position:absolute; left:-17px; top:4px;
+    width:10px; height:10px; border-radius:50%;
+    background:var(--accent); border:2px solid var(--bg);
+  }
+  .tl-date { font-family:'IBM Plex Mono'; font-size:10px; color:var(--accent); margin-bottom:4px; }
+  .tl-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:4px; }
+  .tl-body { font-size:12px; color:var(--muted); line-height:1.6; }
+
+  .empty-state { text-align:center; padding:48px; color:var(--muted); }
+  .empty-icon { font-size:48px; margin-bottom:12px; }
+  .empty-text { font-size:14px; }
+
+  /* LOCK SCREEN */
+  #lockScreen {
+    position:fixed; inset:0; background:var(--bg); z-index:9999;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+  }
+  .lock-box {
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:40px 48px; width:360px; text-align:center;
+  }
+  .lock-icon { font-size:48px; margin-bottom:16px; }
+  .lock-title { font-family:'Bebas Neue'; font-size:28px; color:var(--text); margin-bottom:4px; }
+  .lock-sub { font-size:12px; color:var(--muted); margin-bottom:24px; }
+  .lock-input {
+    width:100%; background:var(--bg); border:1px solid var(--border);
+    color:var(--text); font-size:18px; letter-spacing:4px;
+    padding:12px 16px; border-radius:8px; outline:none;
+    text-align:center; font-family:'IBM Plex Mono'; margin-bottom:14px;
+    transition:border-color .2s;
+  }
+  .lock-input:focus { border-color:var(--accent); }
+  .lock-error { color:#e74c3c; font-size:12px; margin-bottom:12px; min-height:18px; }
+  .lock-hint { font-size:11px; color:var(--muted); margin-top:14px; cursor:pointer; }
+  .lock-hint:hover { color:var(--accent); }
+  .lock-footer { font-size:10px; color:var(--muted); margin-top:20px; opacity:.5; }
+
+  /* ROSTER */
+  .shift-badge {
+    display:inline-block; width:36px; height:36px; border-radius:6px;
+    font-family:'Bebas Neue'; font-size:18px; line-height:36px; text-align:center;
+  }
+  .shift-G { background:rgba(39,174,96,.2); color:#27ae60; }
+  .shift-A { background:rgba(41,128,185,.2); color:#2980b9; }
+  .shift-B { background:rgba(232,160,32,.2); color:#e8a020; }
+  .shift-C { background:rgba(155,89,182,.2); color:#9b59b6; }
+  .shift-WO { background:rgba(127,140,141,.15); color:#7f8c8d; }
+  .shift-ML { background:rgba(230,126,34,.2); color:#e67e22; }
+  .shift-SL { background:rgba(192,57,43,.2); color:#c0392b; }
+  .roster-table th { background:rgba(232,160,32,.1); color:var(--accent); }
+  .roster-table td, .roster-table th { padding:10px 12px; border-bottom:1px solid var(--border); font-size:12px; text-align:center; }
+  .roster-table td:nth-child(2), .roster-table td:nth-child(3) { text-align:left; }
+  .roster-table th:nth-child(2), .roster-table th:nth-child(3) { text-align:left; }
+  .team-header td { background:rgba(232,160,32,.06); color:var(--accent); font-family:'IBM Plex Mono'; font-size:10px; letter-spacing:1px; text-transform:uppercase; text-align:left; padding:8px 12px; }
+
+  /* THEME TOGGLE */
+  .theme-toggle {
+    display:flex; align-items:center; gap:8px; padding:10px 20px;
+    cursor:pointer; font-size:12px; color:var(--muted);
+    border-top:1px solid var(--border); margin-top:4px;
+    transition:color .2s;
+  }
+  .theme-toggle:hover { color:var(--accent); }
+  .toggle-pill {
+    width:36px; height:20px; border-radius:10px;
+    background:var(--border); position:relative; transition:background .3s; flex-shrink:0;
+  }
+  .toggle-pill.on { background:var(--accent); }
+  .toggle-pill::after {
+    content:''; position:absolute; top:3px; left:3px;
+    width:14px; height:14px; border-radius:50%; background:#fff;
+    transition:transform .3s;
+  }
+  .toggle-pill.on::after { transform:translateX(16px); }
+
+  /* GLOBAL SEARCH */
+  .global-search-bar {
+    position:sticky; top:0; z-index:50;
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:12px 32px; display:flex; align-items:center; gap:12px;
+    margin-left:0;
+  }
+  .global-search-wrap {
+    display:flex; align-items:center; gap:10px; flex:1;
+    background:var(--bg); border:1px solid var(--border);
+    border-radius:8px; padding:8px 14px; transition:border-color .2s;
+  }
+  .global-search-wrap:focus-within { border-color:var(--accent); }
+  .global-search-wrap input {
+    border:none; background:transparent; color:var(--text);
+    font-size:13px; font-family:'IBM Plex Sans'; outline:none; flex:1; padding:0;
+  }
+  .search-icon { color:var(--muted); font-size:15px; flex-shrink:0; }
+  .search-clear { color:var(--muted); cursor:pointer; font-size:14px; flex-shrink:0; display:none; }
+  .search-clear:hover { color:var(--accent); }
+
+  /* SEARCH RESULTS PAGE */
+  #page-search .search-result-item {
+    padding:14px 16px; border-bottom:1px solid var(--border);
+    cursor:pointer; transition:background .15s; border-radius:6px; margin-bottom:4px;
+  }
+  #page-search .search-result-item:hover { background:rgba(255,255,255,.04); }
+  body.light-mode #page-search .search-result-item:hover { background:rgba(0,0,0,.04); }
+  .result-section { font-size:10px; font-family:'IBM Plex Mono'; letter-spacing:1px; color:var(--accent); text-transform:uppercase; margin-bottom:2px; }
+  .result-title { font-size:13px; font-weight:500; color:var(--text); margin-bottom:3px; }
+  .result-detail { font-size:12px; color:var(--muted); line-height:1.5; }
+  .result-highlight { background:rgba(232,160,32,.25); color:var(--accent); border-radius:2px; padding:0 2px; }
+  .no-results { text-align:center; padding:48px; color:var(--muted); }
+
+  @media(max-width:900px) {
+    .sidebar { width:200px; }
+    .main { margin-left:200px; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .dash-grid { grid-template-columns:1fr; }
+    .profile-grid { grid-template-columns:1fr; }
+    .gallery-grid { grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:600px) {
+    .sidebar { display:none; }
+    .main { margin-left:0; padding:16px; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-name">My Work<br>Portfolio</div>
+    <div class="logo-role">CBM Shahdol · Reliance Industries</div>
+    <span class="ril-badge">RIL · GGS 12</span>
+  </div>
+  <div class="nav">
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('addwork')">
+      <span class="nav-icon">✏️</span> Add Daily Work
+    </div>
+    <div class="nav-item" onclick="showPage('worklog')">
+      <span class="nav-icon">📋</span> Work Log
+    </div>
+    <div class="nav-item" onclick="showPage('profile')">
+      <span class="nav-icon">👤</span> My Profile
+    </div>
+    <div class="nav-item" onclick="showPage('achievements')">
+      <span class="nav-icon">🏆</span> Achievements
+    </div>
+    <div class="nav-item" onclick="showPage('gallery')">
+      <span class="nav-icon">📁</span> Documents & Gallery
+    </div>
+    <div class="nav-item" onclick="showPage('reports')">
+      <span class="nav-icon">📄</span> Generate Report
+    </div>
+    <div class="nav-item" onclick="showPage('timeline')">
+      <span class="nav-icon">🗓</span> Timeline
+    </div>
+    <div class="nav-item" onclick="showPage('certifications')">
+      <span class="nav-icon">🎓</span> Certifications
+    </div>
+    <div class="nav-item" onclick="showPage('roster')">
+      <span class="nav-icon">📅</span> Duty Roster
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <strong style="color:var(--text)">Personal Reference</strong><br>
+    Security Portfolio System<br>
+    All data saved locally<br>
+    <span style="color:var(--accent);font-size:10px;margin-top:6px;display:block">✦ Created by Aryan Dubey</span>
+  </div>
+  <div class="theme-toggle" onclick="toggleTheme()">
+    <div class="toggle-pill" id="themePill"></div>
+    <span id="themeLabel">Dark Mode</span>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- GLOBAL SEARCH BAR -->
+  <div class="global-search-bar">
+    <div class="global-search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="globalSearchInput" placeholder="Search work entries, documents, certifications, achievements..." oninput="handleGlobalSearch(this.value)" onkeydown="if(event.key==='Escape'){clearGlobalSearch()}">
+      <span class="search-clear" id="searchClearBtn" onclick="clearGlobalSearch()">✕</span>
+    </div>
+    <span style="font-size:11px;color:var(--muted);white-space:nowrap" id="searchResultCount"></span>
+  </div>
+
+  <!-- SEARCH RESULTS PAGE -->
+  <div class="page" id="page-search">
+    <div class="page-header">
+      <div class="page-title">Search Results</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle" id="search-subtitle">Showing results for your query</div>
+    </div>
+    <div id="searchResultsContainer"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-title">Dashboard</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Overview of your security work at CBM Shahdol</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card s1">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Total Entries</div>
+      </div>
+      <div class="stat-card s2">
+        <div class="stat-num" id="stat-thismonth">0</div>
+        <div class="stat-label">This Month</div>
+      </div>
+      <div class="stat-card s3">
+        <div class="stat-num" id="stat-incidents">0</div>
+        <div class="stat-label">Incidents Logged</div>
+      </div>
+      <div class="stat-card s4">
+        <div class="stat-num" id="stat-docs">0</div>
+        <div class="stat-label">Documents Saved</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title">Recent Work Entries</div>
+        <div id="recentLogs"><div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">No entries yet. Start logging your daily work!</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Quick Add</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Log today's work quickly</p>
+        <div class="form-group">
+          <label>Work Title</label>
+          <input type="text" id="q-title" placeholder="e.g. Gate 1 Patrol Check">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="q-cat">
+            <option value="Patrol">Patrol & Surveillance</option>
+            <option value="Coordination">Coordination</option>
+            <option value="Gate Management">Gate Management</option>
+            <option value="Incident">Incident Handling</option>
+            <option value="Report">Report Submission</option>
+            <option value="Training">Training</option>
+            <option value="Admin">Admin Work</option>
+            <option value="Plant Security">Plant Security (GGS 12)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Brief Note</label>
+          <textarea id="q-note" rows="3" placeholder="What did you do today?"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="quickAdd()">⚡ Quick Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD WORK -->
+  <div class="page" id="page-addwork">
+    <div class="page-header">
+      <div class="page-title">Add Daily Work</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Log your work, tasks, and observations for the day</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Work Entry Form</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="w-date">
+        </div>
+        <div class="form-group">
+          <label>Shift</label>
+          <select id="w-shift">
+            <option value="">-- Select Shift --</option>
+            <option value="G Shift (0900–1730)">G Shift — 0900 to 1730</option>
+            <option value="A Shift (0600–1400)">A Shift — 0600 to 1400</option>
+            <option value="B Shift (1400–2200)">B Shift — 1400 to 2200</option>
+            <option value="C Shift (2200–0600)">C Shift — 2200 to 0600</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Work Title / Task</label>
+          <input type="text" id="w-title" placeholder="e.g. Gate Management & Visitor Control">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="w-cat">
+            <option value="Patrol">Patrol & Surveillance</option>
+            <option value="Coordination">Coordination</option>
+            <option value="Gate Management">Gate Management</option>
+            <option value="Incident">Incident Handling</option>
+            <option value="Report">Report Submission</option>
+            <option value="Training">Training</option>
+            <option value="Admin">Admin Work</option>
+            <option value="Plant Security">Plant Security (GGS 12)</option>
+            <option value="P&C">P&C Security</option>
+            <option value="VIP">VIP / Dignitary Visit</option>
+            <option value="Audit">Audit / Inspection</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Detailed Description</label>
+          <textarea id="w-desc" rows="5" placeholder="Describe the task in detail — what was done, where, who was involved, any observations..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Location / Area</label>
+          <input type="text" id="w-loc" placeholder="e.g. Gate 1, GGS 12 Plant, Control Room">
+        </div>
+        <div class="form-group">
+          <label>Status / Outcome</label>
+          <select id="w-status">
+            <option value="Completed">✅ Completed</option>
+            <option value="Ongoing">🔄 Ongoing</option>
+            <option value="Escalated">⬆️ Escalated</option>
+            <option value="Pending">⏳ Pending</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>People Involved / Coordinated With</label>
+          <input type="text" id="w-people" placeholder="e.g. Security Team, Contractor, HOD, Control Room">
+        </div>
+        <div class="form-group full">
+          <label>Observations / Recommendations</label>
+          <textarea id="w-obs" rows="3" placeholder="Any issues noticed, suggestions, or follow-up required..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Attach Document / Reference (optional)</label>
+          <div class="upload-zone" onclick="document.getElementById('w-file').click()">
+            <div class="upload-icon">📎</div>
+            <div class="upload-text">Click to attach document, photo, or report<br><small style="color:var(--muted)">Files will be noted for reference</small></div>
+            <input type="file" id="w-file" style="display:none" multiple onchange="handleFileAttach(this)">
+          </div>
+          <div id="attachedFiles" style="margin-top:8px;font-size:12px;color:var(--accent)"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <button class="btn btn-primary" onclick="saveWork()">💾 Save Work Entry</button>
+        <button class="btn btn-secondary" onclick="clearForm()">🗑 Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORK LOG -->
+  <div class="page" id="page-worklog">
+    <div class="page-header">
+      <div class="page-title">Work Log</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">All your recorded daily work entries</div>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="search-log" placeholder="🔍 Search entries..." oninput="renderWorkLog()">
+      <select id="filter-cat" onchange="renderWorkLog()">
+        <option value="">All Categories</option>
+        <option value="Patrol">Patrol</option>
+        <option value="Coordination">Coordination</option>
+        <option value="Gate Management">Gate Management</option>
+        <option value="Incident">Incident</option>
+        <option value="Report">Report</option>
+        <option value="Training">Training</option>
+        <option value="Admin">Admin</option>
+        <option value="Plant Security">Plant Security</option>
+        <option value="P&C">P&C Security</option>
+      </select>
+      <select id="filter-status" onchange="renderWorkLog()">
+        <option value="">All Status</option>
+        <option value="Completed">Completed</option>
+        <option value="Ongoing">Ongoing</option>
+        <option value="Escalated">Escalated</option>
+        <option value="Pending">Pending</option>
+      </select>
+      <input type="month" id="filter-month" onchange="renderWorkLog()">
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Task / Title</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="workLogTable">
+            <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No work entries yet</div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="page-header">
+      <div class="page-title">My Profile</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Your professional identity and roles</div>
+    </div>
+    <div class="profile-hero">
+      <div style="position:relative;flex-shrink:0">
+        <div class="profile-avatar" id="avatarInitial" style="cursor:pointer;position:relative;overflow:hidden" onclick="document.getElementById('p-pic-input').click()">
+          <img id="profilePicImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;border-radius:50%">
+          <span id="avatarLetter">?</span>
+        </div>
+        <div style="position:absolute;bottom:0;right:0;background:var(--accent);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer" onclick="document.getElementById('p-pic-input').click()" title="Change photo">📷</div>
+        <input type="file" id="p-pic-input" accept="image/*" style="display:none" onchange="handleProfilePic(this)">
+      </div>
+      <div class="profile-info">
+        <h2 id="disp-name">Your Name</h2>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px" id="disp-emp">Employee ID: —</div>
+        <div class="profile-roles" id="disp-roles">
+          <span class="role-badge">P&C Security</span>
+          <span class="role-badge">Coordinator Security Team</span>
+          <span class="role-badge">GGS 12 Plant Security Incharge</span>
+        </div>
+        <div id="disp-linkedin" style="margin-top:10px;display:none">
+          <a id="linkedin-link" href="#" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:rgba(10,102,194,.15);border:1px solid rgba(10,102,194,.4);color:#4a9fd4;font-size:12px;padding:5px 12px;border-radius:20px;text-decoration:none">
+            🔗 View LinkedIn Profile
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="card">
+        <div class="card-title">Personal Info</div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="p-name" placeholder="Your full name" oninput="updateProfileDisplay()">
+        </div>
+        <div class="form-group">
+          <label>Employee ID</label>
+          <input type="text" id="p-emp" placeholder="e.g. RIL-CBM-0001">
+        </div>
+        <div class="form-group">
+          <label>Contact / Mobile</label>
+          <input type="text" id="p-contact" placeholder="+91-XXXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="p-email" placeholder="yourname@ril.com">
+        </div>
+        <div class="form-group">
+          <label>LinkedIn Profile URL</label>
+          <input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/yourname" oninput="updateProfileDisplay()">
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()" style="margin-top:8px">💾 Save Profile</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Work Details</div>
+        <div class="info-row">
+          <div class="info-key">Organisation</div>
+          <div class="info-val">Reliance Industries Ltd.</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Site / Location</div>
+          <div class="info-val">CBM Shahdol, MP</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Department</div>
+          <div class="info-val">Security Department</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Role 1</div>
+          <div class="info-val">P&C Security</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Role 2</div>
+          <div class="info-val">Coordinator Security Team</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Role 3</div>
+          <div class="info-val">GGS 12 Plant Security Incharge</div>
+        </div>
+        <div class="form-group" style="margin-top:16px">
+          <label>Tenure Start Date</label>
+          <input type="date" id="p-start" onchange="saveProfile()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="page" id="page-achievements">
+    <div class="page-header">
+      <div class="page-title">Achievements & Highlights</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Key milestones, commendations, and special work done during your tenure</div>
+    </div>
+    <div style="margin-bottom:20px;display:flex;gap:12px;">
+      <button class="btn btn-primary" onclick="openAchModal()">➕ Add Achievement</button>
+    </div>
+    <div class="ach-grid" id="achGrid">
+      <!-- Default achievements -->
+    </div>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="page" id="page-gallery">
+    <div class="page-header">
+      <div class="page-title">Documents & Gallery</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Attachments, reports, photos, and reference documents</div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Upload Document / Photo</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Title / Name</label>
+          <input type="text" id="g-name" placeholder="Document title">
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="g-type">
+            <option>Report</option>
+            <option>Photo</option>
+            <option>Memo / Notice</option>
+            <option>Inspection Sheet</option>
+            <option>Visitor Log</option>
+            <option>Incident Report</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="g-date">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="g-desc" placeholder="Brief description">
+        </div>
+      </div>
+      <div class="upload-zone" style="margin-top:8px" onclick="document.getElementById('g-file').click()">
+        <div class="upload-icon">📂</div>
+        <div class="upload-text">Click to upload — Images (JPG, PNG), PDF, Word, Excel<br><small style="color:var(--muted)">Images & PDFs will be previewable · Max ~4MB per file</small></div>
+        <input type="file" id="g-file" style="display:none" accept="image/*,.pdf,.doc,.docx,.xlsx,.xls,.txt" onchange="handleGalleryFile(this)">
+      </div>
+      <div id="g-filename" style="margin-top:8px;font-size:12px;color:var(--accent)"></div>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="saveGalleryItem()">💾 Save Document</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📁</div><div class="empty-text">No documents saved yet</div></div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="page" id="page-reports">
+    <div class="page-header">
+      <div class="page-title">Generate Report</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Create professional PDF table reports to showcase your work</div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Report Type</div>
+      <div class="report-options">
+        <div class="report-type-card selected" onclick="selectReport(this,'daily')">
+          <div class="report-icon">📅</div>
+          <div class="report-name">Daily Report</div>
+          <div class="report-desc">Work done on a specific date</div>
+        </div>
+        <div class="report-type-card" onclick="selectReport(this,'monthly')">
+          <div class="report-icon">📆</div>
+          <div class="report-name">Monthly Report</div>
+          <div class="report-desc">All work for a full month</div>
+        </div>
+        <div class="report-type-card" onclick="selectReport(this,'full')">
+          <div class="report-icon">📊</div>
+          <div class="report-name">Full Tenure Report</div>
+          <div class="report-desc">Complete work summary</div>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:8px">
+        <div class="form-group" id="rpt-date-grp">
+          <label>Select Date (for Daily)</label>
+          <input type="date" id="rpt-date">
+        </div>
+        <div class="form-group" id="rpt-month-grp" style="display:none">
+          <label>Select Month</label>
+          <input type="month" id="rpt-month">
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="previewReport()">👁 Preview Report</button>
+        <button class="btn btn-green" onclick="downloadPDF()">⬇️ Download as PDF</button>
+      </div>
+
+      <!-- Preview Table -->
+      <div id="reportPreviewBox" style="display:none;margin-top:24px">
+        <div style="font-family:'IBM Plex Mono';font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:12px">Report Preview</div>
+        <div id="reportHeader" style="margin-bottom:14px;padding:14px;background:var(--bg);border-radius:6px;border:1px solid var(--border);font-size:12px;line-height:1.9"></div>
+        <div style="overflow-x:auto">
+          <table id="previewTable" style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead id="previewThead"></thead>
+            <tbody id="previewTbody"></tbody>
+          </table>
+        </div>
+        <div id="reportSummary" style="margin-top:14px;padding:12px;background:var(--bg);border-radius:6px;border:1px solid var(--border);font-size:12px;line-height:1.8"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="page" id="page-timeline">
+    <div class="page-header">
+      <div class="page-title">Work Timeline</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Chronological view of your journey at CBM Shahdol</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Activity Timeline</div>
+      <div class="timeline" id="timelineView">
+        <div class="empty-state"><div class="empty-icon">🗓</div><div class="empty-text">Add work entries to see your timeline</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATIONS -->
+  <div class="page" id="page-certifications">
+    <div class="page-header">
+      <div class="page-title">Certifications</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Your professional certifications, training completions and credentials</div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Add Certification</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Certification Name</label>
+          <input type="text" id="cert-name" placeholder="e.g. Fire Safety & Evacuation Training">
+        </div>
+        <div class="form-group">
+          <label>Issuing Organisation</label>
+          <input type="text" id="cert-org" placeholder="e.g. RIL Safety Division, NSDC, etc.">
+        </div>
+        <div class="form-group">
+          <label>Date Obtained</label>
+          <input type="date" id="cert-date">
+        </div>
+        <div class="form-group">
+          <label>Validity / Expiry</label>
+          <input type="text" id="cert-validity" placeholder="e.g. Lifetime / Expires Dec 2026">
+        </div>
+        <div class="form-group full">
+          <label>Brief About This Certification</label>
+          <textarea id="cert-desc" rows="3" placeholder="What this certification covers, why it matters, skills gained..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Certificate Number (if any)</label>
+          <input type="text" id="cert-num" placeholder="e.g. CERT/2024/001">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="cert-cat">
+            <option>Security & Safety</option>
+            <option>Fire & Emergency</option>
+            <option>First Aid / Medical</option>
+            <option>Leadership & Management</option>
+            <option>Technical / IT</option>
+            <option>Compliance & Legal</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Attach Certificate File (reference only)</label>
+          <div class="upload-zone" onclick="document.getElementById('cert-file').click()">
+            <div class="upload-icon">🎓</div>
+            <div class="upload-text">Click to attach certificate image or PDF</div>
+            <input type="file" id="cert-file" style="display:none" onchange="handleCertFile(this)">
+          </div>
+          <div id="cert-filename" style="margin-top:8px;font-size:12px;color:var(--accent)"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveCertification()">💾 Save Certification</button>
+    </div>
+    <div id="certGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎓</div><div class="empty-text">No certifications added yet</div></div>
+    </div>
+  </div>
+
+  <!-- DUTY ROSTER -->
+  <div class="page" id="page-roster">
+    <div class="page-header">
+      <div class="page-title">Duty Roster</div>
+      <div class="accent-line"></div>
+      <div class="page-subtitle">Upload weekly shift schedule for Security Officers and ACOs</div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">Upload Roster File</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono'">Roster Type</label>
+          <select id="roster-type" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Sans';font-size:13px;padding:10px 12px;border-radius:6px;outline:none">
+            <option value="officers">Security Officers Roster</option>
+            <option value="acos">ACOs Roster</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono'">Week Period</label>
+          <input type="text" id="roster-period" placeholder="e.g. 23 Mar 2026 to 29 Mar 2026" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Sans';font-size:13px;padding:10px 12px;border-radius:6px;outline:none">
+        </div>
+      </div>
+      <div class="upload-zone" style="margin-top:16px" onclick="document.getElementById('roster-file').click()">
+        <div class="upload-icon">📊</div>
+        <div class="upload-text">Click to upload Excel (.xlsx) or PDF roster file<br><small style="color:var(--muted)">Excel files will be parsed automatically · PDF will be stored as reference</small></div>
+        <input type="file" id="roster-file" style="display:none" accept=".xlsx,.xls,.pdf" onchange="handleRosterUpload(this)">
+      </div>
+      <div id="roster-upload-status" style="margin-top:8px;font-size:12px;color:var(--accent)"></div>
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center">
+        <button class="btn btn-primary" onclick="saveRoster()">💾 Save Roster</button>
+        <span id="roster-save-status" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="tab-officers-btn" onclick="switchRosterTab('officers')">👮 Officers Roster</button>
+      <button class="btn btn-secondary" id="tab-acos-btn" onclick="switchRosterTab('acos')">🛡 ACOs Roster</button>
+      <button class="btn btn-secondary" id="tab-individual-btn" onclick="switchRosterTab('individual')">👤 Individual Detail</button>
+      <button class="btn btn-secondary" onclick="clearRoster()" style="margin-left:auto;color:#e74c3c;border-color:#e74c3c">🗑 Clear All</button>
+    </div>
+
+    <!-- Officers Table -->
+    <div id="roster-officers-view">
+      <div class="card">
+        <div class="card-title" id="officers-period-label">Security Officers — Weekly Shift Schedule</div>
+        <div style="overflow-x:auto">
+          <table class="roster-table" style="width:100%;border-collapse:collapse" id="officers-table">
+            <tbody id="officers-tbody">
+              <tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Upload Officers roster Excel file to display schedule</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono'">LEGEND:</span>
+          <span class="shift-badge shift-G">G</span><span style="font-size:11px;color:var(--muted);margin-right:6px">0900–1730</span>
+          <span class="shift-badge shift-A">A</span><span style="font-size:11px;color:var(--muted);margin-right:6px">0600–1400</span>
+          <span class="shift-badge shift-B">B</span><span style="font-size:11px;color:var(--muted);margin-right:6px">1400–2200</span>
+          <span class="shift-badge shift-C">C</span><span style="font-size:11px;color:var(--muted);margin-right:6px">2200–0600</span>
+          <span class="shift-badge shift-WO" style="font-size:10px;width:auto;padding:0 8px">WO</span><span style="font-size:11px;color:var(--muted);margin-right:6px">Weekly Off</span>
+          <span class="shift-badge shift-ML" style="font-size:10px;width:auto;padding:0 8px">ML</span><span style="font-size:11px;color:var(--muted);margin-right:6px">Medical Leave</span>
+          <span class="shift-badge shift-SL" style="font-size:10px;width:auto;padding:0 8px">SL</span><span style="font-size:11px;color:var(--muted)">Sick Leave</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACOs Table -->
+    <div id="roster-acos-view" style="display:none">
+      <div class="card">
+        <div class="card-title" id="acos-period-label">ACOs — Weekly Shift Schedule</div>
+        <div style="overflow-x:auto">
+          <table class="roster-table" style="width:100%;border-collapse:collapse" id="acos-table">
+            <tbody id="acos-tbody">
+              <tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Upload ACOs roster file to display schedule</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono'">LEGEND:</span>
+          <span class="shift-badge shift-G">G</span><span style="font-size:11px;color:var(--muted);margin-right:6px">0900–1730</span>
+          <span class="shift-badge shift-A">A</span><span style="font-size:11px;color:var(--muted);margin-right:6px">0600–1400</span>
+          <span class="shift-badge shift-B">B</span><span style="font-size:11px;color:var(--muted);margin-right:6px">1400–2200</span>
+          <span class="shift-badge shift-C">C</span><span style="font-size:11px;color:var(--muted);margin-right:6px">2200–0600</span>
+          <span class="shift-badge shift-WO" style="font-size:10px;width:auto;padding:0 8px">WO</span><span style="font-size:11px;color:var(--muted)">Weekly Off</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual Detail View -->
+    <div id="roster-individual-view" style="display:none">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Individual Shift Detail</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono'">Select Roster</label>
+            <select id="ind-roster-type" onchange="renderIndividualList()" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Sans';font-size:13px;padding:10px 12px;border-radius:6px;outline:none">
+              <option value="officers">Security Officers</option>
+              <option value="acos">ACOs</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono'">Select Person</label>
+            <select id="ind-person" onchange="showIndividualDetail()" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Sans';font-size:13px;padding:10px 12px;border-radius:6px;outline:none">
+              <option value="">-- Select --</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono'">Filter by Shift</label>
+            <select id="ind-shift-filter" onchange="showIndividualDetail()" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Sans';font-size:13px;padding:10px 12px;border-radius:6px;outline:none">
+              <option value="">All Shifts</option>
+              <option value="G">G Shift (0900–1730)</option>
+              <option value="A">A Shift (0600–1400)</option>
+              <option value="B">B Shift (1400–2200)</option>
+              <option value="C">C Shift (2200–0600)</option>
+              <option value="WO">Weekly Off</option>
+              <option value="ML">Medical Leave</option>
+              <option value="SL">Sick Leave</option>
+            </select>
+          </div>
+        </div>
+        <div id="individual-detail-content">
+          <div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Select a person to view their shift details</div></div>
+        </div>
+      </div>
+
+      <!-- All persons quick view -->
+      <div class="card">
+        <div class="card-title">All Personnel — Shift Summary</div>
+        <div id="all-persons-summary"></div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <div class="lock-title">Security Portfolio</div>
+    <div class="lock-sub">CBM Shahdol · Reliance Industries Ltd.<br>Enter password to access</div>
+    <input type="password" class="lock-input" id="lockInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')unlockApp()">
+    <div class="lock-error" id="lockError"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="unlockApp()">🔓 Unlock</button>
+    <div class="lock-hint" onclick="showPasskeyPrompt()">Forgot password? Use master passkey</div>
+    <div class="lock-footer">✦ Created by Aryan Dubey</div>
+  </div>
+</div>
+
+<!-- VIEW WORK MODAL -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+    <div class="modal-title" id="modal-title">Work Entry</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENT MODAL -->
+<div class="modal-overlay" id="achModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('achModal')">✕</button>
+    <div class="modal-title">Add Achievement</div>
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="ach-title" placeholder="e.g. Zero Incident Month">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="ach-desc" rows="3" placeholder="What was achieved and its significance..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="ach-date">
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="ach-type">
+        <option value="gold">🏆 Award / Commendation</option>
+        <option value="green">✅ Task Achievement</option>
+        <option value="blue">📊 Process Improvement</option>
+        <option value="red">🚨 Incident Resolution</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveAchievement()">💾 Save Achievement</button>
+  </div>
+</div>
+
+<!-- GALLERY PREVIEW MODAL -->
+<div class="modal-overlay" id="galleryPreviewModal">
+  <div class="modal" style="max-width:800px;width:95%">
+    <button class="modal-close" onclick="closeModal('galleryPreviewModal')">✕</button>
+    <div class="modal-title" id="gpreview-title">Document Preview</div>
+    <div id="gpreview-meta" style="font-size:12px;color:var(--muted);margin-bottom:16px"></div>
+    <div id="gpreview-content" style="text-align:center;max-height:65vh;overflow-y:auto;border-radius:8px;background:var(--bg);padding:12px"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-green" id="gpreview-download" onclick="downloadGalleryFile()">⬇️ Download</button>
+      <button class="btn btn-secondary" onclick="closeModal('galleryPreviewModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Saved successfully!</div>
+
+<script>
+// ===== DATA STORE (localStorage) =====
+const DB = {
+  get: (k) => JSON.parse(localStorage.getItem(k) || '[]'),
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  getObj: (k) => JSON.parse(localStorage.getItem(k) || '{}'),
+  setObj: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+let works = DB.get('works');
+let achievements = DB.get('achievements');
+let gallery = DB.get('gallery');
+let profile = DB.getObj('profile');
+let selectedReportType = 'daily';
+let editIndex = null;
+let attachedFileNames = [];
+
+// ===== NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'worklog') renderWorkLog();
+  if (id === 'achievements') renderAchievements();
+  if (id === 'gallery') renderGallery();
+  if (id === 'timeline') renderTimeline();
+  if (id === 'profile') loadProfile();
+  if (id === 'certifications') renderCertifications();
+  if (id === 'roster') renderRoster();
+  localStorage.setItem('lastPage', id);
+  // Clear search bar when navigating
+  const si = document.getElementById('globalSearchInput');
+  if (si && si.value) { si.value = ''; document.getElementById('searchClearBtn').style.display='none'; document.getElementById('searchResultCount').textContent=''; }
+}
+
+// ===== TOAST =====
+function toast(msg = 'Saved!', color = '#27ae60') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  works = DB.get('works');
+  const now = new Date();
+  const thisMonth = works.filter(w => w.date && w.date.startsWith(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`));
+  const incidents = works.filter(w => w.category === 'Incident');
+
+  document.getElementById('stat-total').textContent = works.length;
+  document.getElementById('stat-thismonth').textContent = thisMonth.length;
+  document.getElementById('stat-incidents').textContent = incidents.length;
+  document.getElementById('stat-docs').textContent = DB.get('gallery').length;
+
+  const recent = [...works].reverse().slice(0, 5);
+  const container = document.getElementById('recentLogs');
+  if (!recent.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">No entries yet. Start logging!</div></div>`;
+    return;
+  }
+  container.innerHTML = recent.map(w => `
+    <div class="log-item">
+      <div class="log-date">${formatDate(w.date)}</div>
+      <div class="log-content">
+        <div class="log-title">${w.title}</div>
+        <div class="log-desc">${(w.description || '').slice(0, 100)}${w.description && w.description.length > 100 ? '...' : ''}</div>
+        <div class="log-tags"><span class="tag ${tagClass(w.category)}">${w.category}</span><span class="tag tag-admin">${w.status}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== QUICK ADD =====
+function quickAdd() {
+  const title = document.getElementById('q-title').value.trim();
+  const cat = document.getElementById('q-cat').value;
+  const note = document.getElementById('q-note').value.trim();
+  if (!title) { toast('Enter a title first', '#c0392b'); return; }
+  const entry = {
+    id: Date.now(),
+    date: new Date().toISOString().split('T')[0],
+    title, category: cat, description: note,
+    location: '', status: 'Completed',
+    people: '', observations: '', attachments: [],
+    shift: ''
+  };
+  works = DB.get('works');
+  works.push(entry);
+  DB.set('works', works);
+  document.getElementById('q-title').value = '';
+  document.getElementById('q-note').value = '';
+  renderDashboard();
+  toast('Work entry saved!');
+}
+
+// ===== SAVE WORK =====
+function saveWork() {
+  const entry = {
+    id: editIndex !== null ? editIndex : Date.now(),
+    date: document.getElementById('w-date').value,
+    shift: document.getElementById('w-shift').value,
+    title: document.getElementById('w-title').value.trim(),
+    category: document.getElementById('w-cat').value,
+    description: document.getElementById('w-desc').value.trim(),
+    location: document.getElementById('w-loc').value.trim(),
+    status: document.getElementById('w-status').value,
+    people: document.getElementById('w-people').value.trim(),
+    observations: document.getElementById('w-obs').value.trim(),
+    attachments: attachedFileNames
+  };
+  if (!entry.title || !entry.date) { toast('Please fill Date and Title', '#c0392b'); return; }
+  works = DB.get('works');
+  if (editIndex !== null) {
+    const idx = works.findIndex(w => w.id === editIndex);
+    if (idx !== -1) works[idx] = entry;
+    editIndex = null;
+  } else {
+    works.push(entry);
+  }
+  DB.set('works', works);
+  clearForm();
+  toast('Work entry saved successfully!');
+}
+
+function clearForm() {
+  ['w-date','w-shift','w-title','w-desc','w-loc','w-people','w-obs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('w-status').value = 'Completed';
+  document.getElementById('w-cat').value = 'Patrol';
+  document.getElementById('attachedFiles').textContent = '';
+  attachedFileNames = [];
+  editIndex = null;
+}
+
+function handleFileAttach(input) {
+  attachedFileNames = Array.from(input.files).map(f => f.name);
+  document.getElementById('attachedFiles').textContent = '📎 ' + attachedFileNames.join(', ');
+}
+
+// ===== WORK LOG =====
+function renderWorkLog() {
+  works = DB.get('works');
+  const search = (document.getElementById('search-log').value || '').toLowerCase();
+  const cat = document.getElementById('filter-cat').value;
+  const status = document.getElementById('filter-status').value;
+  const month = document.getElementById('filter-month').value;
+
+  let filtered = works.filter(w => {
+    const matchSearch = !search || w.title.toLowerCase().includes(search) || (w.description || '').toLowerCase().includes(search);
+    const matchCat = !cat || w.category === cat;
+    const matchStatus = !status || w.status === status;
+    const matchMonth = !month || (w.date && w.date.startsWith(month));
+    return matchSearch && matchCat && matchStatus && matchMonth;
+  });
+
+  filtered = [...filtered].reverse();
+  const tbody = document.getElementById('workLogTable');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No entries found</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((w, i) => `
+    <tr>
+      <td><span style="font-family:'IBM Plex Mono';font-size:12px;color:var(--accent)">${formatDate(w.date)}</span></td>
+      <td><strong>${w.title}</strong>${w.shift ? `<br><small style="color:var(--muted)">${w.shift}</small>` : ''}</td>
+      <td><span class="tag ${tagClass(w.category)}">${w.category}</span></td>
+      <td style="color:var(--muted);font-size:12px">${w.location || '—'}</td>
+      <td>${statusBadge(w.status)}</td>
+      <td>
+        <div class="actions">
+          <button class="btn-sm btn-sm-view" onclick="viewWork(${w.id})">👁 View</button>
+          <button class="btn-sm btn-sm-edit" onclick="editWork(${w.id})">✏️ Edit</button>
+          <button class="btn-sm btn-sm-del" onclick="deleteWork(${w.id})">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function viewWork(id) {
+  const w = works.find(w => w.id === id);
+  if (!w) return;
+  document.getElementById('modal-title').textContent = w.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">DATE</div><div style="font-size:13px">${formatDate(w.date)}</div></div>
+      <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">SHIFT</div><div style="font-size:13px">${w.shift || '—'}</div></div>
+      <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">CATEGORY</div><span class="tag ${tagClass(w.category)}">${w.category}</span></div>
+      <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">STATUS</div>${statusBadge(w.status)}</div>
+      <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">LOCATION</div><div style="font-size:13px">${w.location || '—'}</div></div>
+      <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">PEOPLE INVOLVED</div><div style="font-size:13px">${w.people || '—'}</div></div>
+    </div>
+    <div style="margin-bottom:14px"><div style="font-size:10px;color:var(--muted);margin-bottom:6px">DESCRIPTION</div><div style="font-size:13px;line-height:1.7;color:var(--text)">${w.description || '—'}</div></div>
+    <div style="margin-bottom:14px"><div style="font-size:10px;color:var(--muted);margin-bottom:6px">OBSERVATIONS / RECOMMENDATIONS</div><div style="font-size:13px;line-height:1.7;color:var(--text)">${w.observations || '—'}</div></div>
+    ${w.attachments && w.attachments.length ? `<div><div style="font-size:10px;color:var(--muted);margin-bottom:6px">ATTACHMENTS</div><div style="font-size:13px;color:var(--accent)">📎 ${w.attachments.join(', ')}</div></div>` : ''}
+  `;
+  document.getElementById('viewModal').classList.add('open');
+}
+
+function editWork(id) {
+  const w = works.find(w => w.id === id);
+  if (!w) return;
+  showPage('addwork');
+  setTimeout(() => {
+    document.getElementById('w-date').value = w.date || '';
+    document.getElementById('w-shift').value = w.shift || '';
+    document.getElementById('w-title').value = w.title || '';
+    document.getElementById('w-cat').value = w.category || 'Patrol';
+    document.getElementById('w-desc').value = w.description || '';
+    document.getElementById('w-loc').value = w.location || '';
+    document.getElementById('w-status').value = w.status || 'Completed';
+    document.getElementById('w-people').value = w.people || '';
+    document.getElementById('w-obs').value = w.observations || '';
+    editIndex = id;
+  }, 100);
+}
+
+function deleteWork(id) {
+  if (!confirm('Delete this entry?')) return;
+  works = DB.get('works');
+  works = works.filter(w => w.id !== id);
+  DB.set('works', works);
+  renderWorkLog();
+  toast('Entry deleted', '#c0392b');
+}
+
+// ===== PROFILE =====
+function handleProfilePic(input) {
+  if (!input.files.length) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById('profilePicImg');
+    const letter = document.getElementById('avatarLetter');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    letter.style.display = 'none';
+    profile = DB.getObj('profile');
+    profile.pic = e.target.result;
+    DB.setObj('profile', profile);
+    toast('Profile photo saved!');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function loadProfile() {
+  profile = DB.getObj('profile');
+  if (profile.name) document.getElementById('p-name').value = profile.name;
+  if (profile.emp) document.getElementById('p-emp').value = profile.emp;
+  if (profile.contact) document.getElementById('p-contact').value = profile.contact;
+  if (profile.email) document.getElementById('p-email').value = profile.email;
+  if (profile.start) document.getElementById('p-start').value = profile.start;
+  if (profile.linkedin) document.getElementById('p-linkedin').value = profile.linkedin;
+  if (profile.pic) {
+    const img = document.getElementById('profilePicImg');
+    const letter = document.getElementById('avatarLetter');
+    img.src = profile.pic;
+    img.style.display = 'block';
+    letter.style.display = 'none';
+  }
+  updateProfileDisplay();
+}
+
+function updateProfileDisplay() {
+  const name = document.getElementById('p-name').value || 'Your Name';
+  const linkedin = document.getElementById('p-linkedin') ? document.getElementById('p-linkedin').value : '';
+  document.getElementById('disp-name').textContent = name;
+  document.getElementById('disp-emp').textContent = 'Employee ID: ' + (document.getElementById('p-emp').value || '—');
+  document.getElementById('avatarLetter').textContent = name.charAt(0).toUpperCase() || '?';
+  const ldiv = document.getElementById('disp-linkedin');
+  const llink = document.getElementById('linkedin-link');
+  if (linkedin && ldiv && llink) {
+    ldiv.style.display = 'block';
+    llink.href = linkedin.startsWith('http') ? linkedin : 'https://' + linkedin;
+  } else if (ldiv) {
+    ldiv.style.display = 'none';
+  }
+}
+
+function saveProfile() {
+  profile = {
+    name: document.getElementById('p-name').value,
+    emp: document.getElementById('p-emp').value,
+    contact: document.getElementById('p-contact').value,
+    email: document.getElementById('p-email').value,
+    start: document.getElementById('p-start').value,
+    linkedin: document.getElementById('p-linkedin').value,
+    pic: DB.getObj('profile').pic || ''
+  };
+  DB.setObj('profile', profile);
+  updateProfileDisplay();
+  toast('Profile saved!');
+}
+
+// ===== ACHIEVEMENTS =====
+function renderAchievements() {
+  achievements = DB.get('achievements');
+  const grid = document.getElementById('achGrid');
+  if (!achievements.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏆</div><div class="empty-text">Add your achievements and milestones</div></div>`;
+    return;
+  }
+  const iconMap = { gold:'🏆', green:'✅', blue:'📊', red:'🚨' };
+  grid.innerHTML = achievements.map((a, i) => `
+    <div class="ach-card">
+      <div class="ach-icon ach-${a.type || 'gold'}">${iconMap[a.type] || '🏆'}</div>
+      <div>
+        <div class="ach-title">${a.title}</div>
+        <div class="ach-desc">${a.description}</div>
+        <div class="ach-date">${formatDate(a.date)}</div>
+      </div>
+      <button class="btn-sm btn-sm-del" style="margin-left:auto;align-self:flex-start" onclick="deleteAch(${i})">🗑</button>
+    </div>
+  `).join('');
+}
+
+function openAchModal() {
+  document.getElementById('ach-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('achModal').classList.add('open');
+}
+
+function saveAchievement() {
+  const title = document.getElementById('ach-title').value.trim();
+  if (!title) { toast('Enter achievement title', '#c0392b'); return; }
+  achievements = DB.get('achievements');
+  achievements.push({
+    title,
+    description: document.getElementById('ach-desc').value.trim(),
+    date: document.getElementById('ach-date').value,
+    type: document.getElementById('ach-type').value
+  });
+  DB.set('achievements', achievements);
+  closeModal('achModal');
+  renderAchievements();
+  document.getElementById('ach-title').value = '';
+  document.getElementById('ach-desc').value = '';
+  toast('Achievement saved!');
+}
+
+function deleteAch(idx) {
+  achievements = DB.get('achievements');
+  achievements.splice(idx, 1);
+  DB.set('achievements', achievements);
+  renderAchievements();
+}
+
+// ===== GALLERY =====
+let galleryFileName = '';
+let galleryFileData = null;   // base64 string
+let galleryFileMime = '';
+let currentPreviewItem = null;
+
+function handleGalleryFile(input) {
+  if (!input.files.length) return;
+  const file = input.files[0];
+  const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+  if (file.size > 4.5 * 1024 * 1024) {
+    toast(`File too large (${sizeMB}MB). Max 4MB.`, '#c0392b');
+    document.getElementById('g-filename').textContent = '❌ File too large — max 4MB';
+    return;
+  }
+  galleryFileName = file.name;
+  galleryFileMime = file.type;
+  document.getElementById('g-filename').textContent = `📎 ${file.name} (${sizeMB} MB) — loading...`;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    galleryFileData = e.target.result; // base64
+    document.getElementById('g-filename').textContent = `✅ ${file.name} (${sizeMB} MB) — ready to save`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveGalleryItem() {
+  const name = document.getElementById('g-name').value.trim() || galleryFileName;
+  if (!name) { toast('Enter document name', '#c0392b'); return; }
+  gallery = DB.get('gallery');
+  gallery.push({
+    id: Date.now(),
+    name,
+    type: document.getElementById('g-type').value,
+    date: document.getElementById('g-date').value,
+    desc: document.getElementById('g-desc').value.trim(),
+    file: galleryFileName,
+    mime: galleryFileMime,
+    data: galleryFileData  // stored as base64
+  });
+  DB.set('gallery', gallery);
+  galleryFileName = ''; galleryFileData = null; galleryFileMime = '';
+  document.getElementById('g-name').value = '';
+  document.getElementById('g-desc').value = '';
+  document.getElementById('g-filename').textContent = '';
+  document.getElementById('g-file').value = '';
+  renderGallery();
+  toast('Document saved with preview!');
+}
+
+function renderGallery() {
+  gallery = DB.get('gallery');
+  const grid = document.getElementById('galleryGrid');
+  if (!gallery.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📁</div><div class="empty-text">No documents saved yet</div></div>`;
+    return;
+  }
+  const emojiMap = { Report:'📄', Photo:'📷', 'Memo / Notice':'📩', 'Inspection Sheet':'📋', 'Visitor Log':'👥', 'Incident Report':'🚨', Other:'📁' };
+  grid.innerHTML = gallery.map((g, i) => {
+    const isImage = g.mime && g.mime.startsWith('image/');
+    const isPDF = g.mime === 'application/pdf';
+    const hasData = !!g.data;
+    const thumb = isImage && hasData
+      ? `<img src="${g.data}" style="width:100%;height:140px;object-fit:cover;display:block">`
+      : `<div class="gallery-thumb">${emojiMap[g.type] || '📁'}</div>`;
+    return `
+    <div class="gallery-card">
+      ${thumb}
+      <div class="gallery-info">
+        <div class="gallery-name">${g.name}</div>
+        <div class="gallery-meta" style="margin-top:2px">${g.type} · ${formatDate(g.date)}</div>
+        ${g.desc ? `<div class="gallery-meta" style="margin-top:4px">${g.desc}</div>` : ''}
+        ${g.file ? `<div style="font-size:11px;color:var(--accent);margin-top:4px">📎 ${g.file}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+          ${hasData ? `<button class="btn-sm btn-sm-view" onclick="previewGalleryItem(${i})">👁 Preview</button>` : `<span style="font-size:11px;color:var(--muted)">No preview</span>`}
+          ${hasData ? `<button class="btn-sm" style="background:rgba(41,128,185,.2);color:#2980b9" onclick="downloadGalleryItemDirect(${i})">⬇️</button>` : ''}
+          <button class="btn-sm btn-sm-del" onclick="deleteGallery(${i})">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function previewGalleryItem(idx) {
+  const g = gallery[idx];
+  if (!g || !g.data) { toast('No file data stored for this item', '#c0392b'); return; }
+  currentPreviewItem = g;
+  document.getElementById('gpreview-title').textContent = g.name;
+  document.getElementById('gpreview-meta').textContent = `${g.type} · ${formatDate(g.date)}${g.desc ? ' · ' + g.desc : ''}`;
+
+  const content = document.getElementById('gpreview-content');
+  const isImage = g.mime && g.mime.startsWith('image/');
+  const isPDF   = g.mime === 'application/pdf';
+  const isText  = g.mime && (g.mime.includes('text') || g.file.endsWith('.txt'));
+
+  if (isImage) {
+    content.innerHTML = `<img src="${g.data}" style="max-width:100%;max-height:60vh;border-radius:6px;object-fit:contain">`;
+  } else if (isPDF) {
+    content.innerHTML = `<iframe src="${g.data}" style="width:100%;height:60vh;border:none;border-radius:6px" title="${g.name}"></iframe>`;
+  } else if (isText) {
+    // decode base64 text
+    try {
+      const base64 = g.data.split(',')[1];
+      const decoded = atob(base64);
+      content.innerHTML = `<pre style="text-align:left;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-word;padding:12px">${decoded.replace(/</g,'&lt;')}</pre>`;
+    } catch { content.innerHTML = `<p style="color:var(--muted)">Cannot preview this file type. Use Download button.</p>`; }
+  } else {
+    content.innerHTML = `
+      <div style="padding:40px;text-align:center">
+        <div style="font-size:64px;margin-bottom:16px">📄</div>
+        <div style="font-size:14px;color:var(--text);font-weight:500">${g.file || g.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">Preview not available for this file type.<br>Use the Download button to open it.</div>
+      </div>`;
+  }
+  document.getElementById('galleryPreviewModal').classList.add('open');
+}
+
+function downloadGalleryFile() {
+  if (!currentPreviewItem || !currentPreviewItem.data) return;
+  const a = document.createElement('a');
+  a.href = currentPreviewItem.data;
+  a.download = currentPreviewItem.file || currentPreviewItem.name;
+  a.click();
+  toast('Downloading...');
+}
+
+function downloadGalleryItemDirect(idx) {
+  const g = gallery[idx];
+  if (!g || !g.data) return;
+  const a = document.createElement('a');
+  a.href = g.data;
+  a.download = g.file || g.name;
+  a.click();
+}
+
+function deleteGallery(idx) {
+  gallery = DB.get('gallery');
+  gallery.splice(idx, 1);
+  DB.set('gallery', gallery);
+  renderGallery();
+}
+
+// ===== REPORTS =====
+function selectReport(el, type) {
+  document.querySelectorAll('.report-type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedReportType = type;
+  document.getElementById('rpt-date-grp').style.display = type === 'daily' ? 'block' : 'none';
+  document.getElementById('rpt-month-grp').style.display = type === 'monthly' ? 'block' : 'none';
+  document.getElementById('reportPreviewBox').style.display = 'none';
+}
+
+function getFilteredWorks() {
+  works = DB.get('works');
+  const now = new Date();
+  let filtered = [...works];
+  if (selectedReportType === 'daily') {
+    const d = document.getElementById('rpt-date').value || now.toISOString().split('T')[0];
+    filtered = works.filter(w => w.date === d);
+  } else if (selectedReportType === 'monthly') {
+    const m = document.getElementById('rpt-month').value;
+    if (m) filtered = works.filter(w => w.date && w.date.startsWith(m));
+  }
+  return filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
+}
+
+function previewReport() {
+  profile = DB.getObj('profile');
+  achievements = DB.get('achievements');
+  const filtered = getFilteredWorks();
+  const now = new Date();
+  const name = profile.name || 'Security Personnel';
+  const emp = profile.emp || 'N/A';
+  const start = profile.start ? formatDate(profile.start) : 'N/A';
+
+  // Header info
+  const typeLabel = selectedReportType === 'daily' ? 'Daily' : selectedReportType === 'monthly' ? 'Monthly' : 'Full Tenure';
+  document.getElementById('reportHeader').innerHTML = `
+    <strong style="color:var(--accent);font-size:14px">SECURITY WORK REPORT — ${typeLabel.toUpperCase()}</strong><br>
+    <strong>Organisation:</strong> Reliance Industries Ltd. (RIL) &nbsp;|&nbsp; <strong>Site:</strong> CBM Shahdol<br>
+    <strong>Officer:</strong> ${name} &nbsp;|&nbsp; <strong>Employee ID:</strong> ${emp}<br>
+    <strong>Roles:</strong> P&C Security | Coordinator Security Team | GGS 12 Plant Security Incharge<br>
+    <strong>Tenure Start:</strong> ${start} &nbsp;|&nbsp; <strong>Generated On:</strong> ${now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})} &nbsp;|&nbsp; <strong>Total Entries:</strong> ${filtered.length}
+  `;
+
+  // Table headers
+  document.getElementById('previewThead').innerHTML = `
+    <tr style="background:#e8a020;color:#000">
+      <th style="padding:8px 10px;text-align:left;white-space:nowrap">#</th>
+      <th style="padding:8px 10px;text-align:left;white-space:nowrap">Date</th>
+      <th style="padding:8px 10px;text-align:left;white-space:nowrap">Shift</th>
+      <th style="padding:8px 10px;text-align:left">Task / Work Done</th>
+      <th style="padding:8px 10px;text-align:left;white-space:nowrap">Category</th>
+      <th style="padding:8px 10px;text-align:left;white-space:nowrap">Location</th>
+      <th style="padding:8px 10px;text-align:left;white-space:nowrap">Status</th>
+      <th style="padding:8px 10px;text-align:left">Description</th>
+      <th style="padding:8px 10px;text-align:left">Observations</th>
+    </tr>`;
+
+  if (!filtered.length) {
+    document.getElementById('previewTbody').innerHTML = `<tr><td colspan="9" style="padding:20px;text-align:center;color:var(--muted)">No entries found for selected period</td></tr>`;
+  } else {
+    document.getElementById('previewTbody').innerHTML = filtered.map((w,i) => `
+      <tr style="background:${i%2===0?'rgba(255,255,255,0.02)':'rgba(255,255,255,0.05)'}">
+        <td style="padding:8px 10px;color:var(--muted)">${i+1}</td>
+        <td style="padding:8px 10px;white-space:nowrap;color:var(--accent)">${formatDate(w.date)}</td>
+        <td style="padding:8px 10px;white-space:nowrap">${w.shift||'—'}</td>
+        <td style="padding:8px 10px;font-weight:500">${w.title}</td>
+        <td style="padding:8px 10px"><span class="tag ${tagClass(w.category)}">${w.category}</span></td>
+        <td style="padding:8px 10px">${w.location||'—'}</td>
+        <td style="padding:8px 10px">${w.status}</td>
+        <td style="padding:8px 10px;color:var(--muted);font-size:11px">${w.description||'—'}</td>
+        <td style="padding:8px 10px;color:var(--muted);font-size:11px">${w.observations||'—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Summary
+  const cats = {};
+  filtered.forEach(w => { cats[w.category] = (cats[w.category]||0)+1; });
+  const completed = filtered.filter(w=>w.status==='Completed').length;
+  document.getElementById('reportSummary').innerHTML = `
+    <strong style="color:var(--accent)">Summary</strong><br>
+    Total Entries: <strong>${filtered.length}</strong> &nbsp;|&nbsp; Completed: <strong>${completed}</strong> &nbsp;|&nbsp; Pending/Ongoing: <strong>${filtered.length-completed}</strong><br>
+    Category Breakdown: ${Object.entries(cats).map(([k,v])=>`${k}: <strong>${v}</strong>`).join(' | ')||'—'}
+    ${selectedReportType==='full' && achievements.length ? `<br><br><strong style="color:var(--accent)">Key Achievements (${achievements.length}):</strong> ${achievements.map(a=>a.title).join(' | ')}` : ''}
+  `;
+
+  document.getElementById('reportPreviewBox').style.display = 'block';
+  toast('Report preview ready!');
+}
+
+function downloadPDF() {
+  if (typeof window.jspdf === 'undefined' && typeof window.jsPDF === 'undefined') {
+    toast('Loading PDF library...', '#2980b9');
+    const s1 = document.createElement('script');
+    s1.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s1.onload = () => {
+      const s2 = document.createElement('script');
+      s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
+      s2.onload = () => { setTimeout(generatePDF, 200); };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  } else {
+    generatePDF();
+  }
+}
+
+function generatePDF() {
+  profile = DB.getObj('profile');
+  achievements = DB.get('achievements');
+  const filtered = getFilteredWorks();
+  const now = new Date();
+  const name = profile.name || 'Security Personnel';
+  const emp = profile.emp || 'N/A';
+  const start = profile.start ? formatDate(profile.start) : 'N/A';
+  const typeLabel = selectedReportType === 'daily' ? 'Daily' : selectedReportType === 'monthly' ? 'Monthly' : 'Full Tenure';
+
+  const { jsPDF } = window.jspdf || window;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+
+  // Header bar
+  doc.setFillColor(30, 34, 42);
+  doc.rect(0, 0, W, 38, 'F');
+
+  doc.setTextColor(232, 160, 32);
+  doc.setFontSize(16);
+  doc.setFont('helvetica','bold');
+  doc.text('SECURITY WORK REPORT', 14, 13);
+
+  doc.setTextColor(180, 190, 210);
+  doc.setFontSize(9);
+  doc.setFont('helvetica','normal');
+  doc.text(`${typeLabel} Report  |  Reliance Industries Ltd.  |  CBM Shahdol`, 14, 21);
+
+  // Info grid
+  doc.setTextColor(130,140,160);
+  doc.setFontSize(8);
+  const col1x = 14, col2x = W/2;
+  doc.text(`Officer: ${name}`, col1x, 29);
+  doc.text(`Employee ID: ${emp}`, col1x, 34);
+  doc.text(`Roles: P&C Security | Coordinator Security Team | GGS 12 Plant Incharge`, col2x, 29);
+  doc.text(`Tenure Start: ${start}   |   Generated: ${now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}   |   Total Entries: ${filtered.length}`, col2x, 34);
+
+  // Table
+  const headers = [['#','Date','Shift','Task / Work Done','Category','Location','Status','Description','Observations']];
+  const rows = filtered.map((w,i) => [
+    String(i+1),
+    formatDate(w.date),
+    w.shift || '—',
+    w.title,
+    w.category,
+    w.location || '—',
+    w.status,
+    (w.description || '—').slice(0,120) + ((w.description||'').length>120?'...':''),
+    (w.observations || '—').slice(0,80) + ((w.observations||'').length>80?'...':'')
+  ]);
+
+  doc.autoTable({
+    startY: 42,
+    head: headers,
+    body: rows.length ? rows : [['—','No entries found for selected period','','','','','','','']],
+    theme: 'grid',
+    styles: { fontSize: 7.5, cellPadding: 2.5, textColor: [30,34,42], lineColor: [200,205,215], lineWidth: 0.3 },
+    headStyles: { fillColor: [232,160,32], textColor: [20,20,20], fontStyle: 'bold', fontSize: 8 },
+    alternateRowStyles: { fillColor: [245,246,250] },
+    columnStyles: {
+      0: { cellWidth: 8, halign:'center' },
+      1: { cellWidth: 24 },
+      2: { cellWidth: 30 },
+      3: { cellWidth: 40 },
+      4: { cellWidth: 24 },
+      5: { cellWidth: 22 },
+      6: { cellWidth: 20 },
+      7: { cellWidth: 'auto' },
+      8: { cellWidth: 'auto' }
+    },
+    didDrawPage: (data) => {
+      const pg = doc.internal.getCurrentPageInfo().pageNumber;
+      const total = doc.internal.getNumberOfPages ? doc.internal.getNumberOfPages() : '?';
+      doc.setFontSize(7); doc.setTextColor(150);
+      doc.text(`Page ${pg}  |  Security Work Report — ${name}  |  CBM Shahdol, RIL`, 14, doc.internal.pageSize.getHeight()-6);
+      doc.text(`CONFIDENTIAL`, W-30, doc.internal.pageSize.getHeight()-6);
+    }
+  });
+
+  // Achievements section for full report
+  if (selectedReportType === 'full' && achievements.length) {
+    doc.addPage();
+    doc.setFillColor(30,34,42);
+    doc.rect(0,0,W,20,'F');
+    doc.setTextColor(232,160,32); doc.setFontSize(13); doc.setFont('helvetica','bold');
+    doc.text('KEY ACHIEVEMENTS & HIGHLIGHTS', 14, 13);
+
+    doc.autoTable({
+      startY: 24,
+      head: [['#','Achievement','Description','Date']],
+      body: achievements.map((a,i) => [String(i+1), a.title, a.description||'—', formatDate(a.date)]),
+      theme: 'grid',
+      styles: { fontSize: 8, cellPadding: 3, textColor:[30,34,42] },
+      headStyles: { fillColor:[232,160,32], textColor:[20,20,20], fontStyle:'bold' },
+      alternateRowStyles: { fillColor:[245,246,250] }
+    });
+  }
+
+  // Summary page
+  const cats = {};
+  filtered.forEach(w => { cats[w.category]=(cats[w.category]||0)+1; });
+  const completed = filtered.filter(w=>w.status==='Completed').length;
+
+  doc.addPage();
+  doc.setFillColor(30,34,42); doc.rect(0,0,W,20,'F');
+  doc.setTextColor(232,160,32); doc.setFontSize(13); doc.setFont('helvetica','bold');
+  doc.text('REPORT SUMMARY', 14, 13);
+
+  doc.autoTable({
+    startY: 24,
+    head: [['Metric','Value']],
+    body: [
+      ['Total Work Entries', String(filtered.length)],
+      ['Completed Tasks', String(completed)],
+      ['Pending / Ongoing', String(filtered.length-completed)],
+      ['Officer Name', name],
+      ['Employee ID', emp],
+      ['Site', 'CBM Shahdol, Madhya Pradesh'],
+      ['Organisation', 'Reliance Industries Ltd. (RIL)'],
+      ['Department', 'Security Department'],
+      ['Roles Held', 'P&C Security | Coordinator Security Team | GGS 12 Plant Security Incharge'],
+      ['Report Type', typeLabel],
+      ['Generated On', now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})],
+      ...Object.entries(cats).map(([k,v]) => [`Category — ${k}`, `${v} entries`])
+    ],
+    theme: 'grid',
+    styles: { fontSize: 9, cellPadding: 3 },
+    headStyles: { fillColor:[232,160,32], textColor:[20,20,20], fontStyle:'bold' },
+    alternateRowStyles: { fillColor:[245,246,250] },
+    columnStyles: { 0:{ fontStyle:'bold', cellWidth:80 }, 1:{ cellWidth:'auto' } }
+  });
+
+  const filename = `Security_Report_${typeLabel}_${now.toISOString().split('T')[0]}.pdf`;
+  doc.save(filename);
+  toast('PDF downloaded successfully!');
+}
+
+// ===== TIMELINE =====
+function renderTimeline() {
+  works = DB.get('works');
+  const tl = document.getElementById('timelineView');
+  if (!works.length) {
+    tl.innerHTML = `<div class="empty-state"><div class="empty-icon">🗓</div><div class="empty-text">Add work entries to see your timeline</div></div>`;
+    return;
+  }
+  const sorted = [...works].sort((a, b) => new Date(b.date) - new Date(a.date));
+  tl.innerHTML = sorted.map(w => `
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">${formatDate(w.date)}${w.shift ? ' · ' + w.shift : ''}</div>
+      <div class="tl-title">${w.title} <span class="tag ${tagClass(w.category)}" style="margin-left:6px">${w.category}</span></div>
+      <div class="tl-body">${w.description || ''}</div>
+    </div>
+  `).join('');
+}
+
+// ===== HELPERS =====
+function formatDate(d) {
+  if (!d) return '—';
+  try { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); } catch { return d; }
+}
+
+function tagClass(cat) {
+  const map = { Patrol:'tag-patrol', Coordination:'tag-coord', 'Gate Management':'tag-gate', Incident:'tag-incident', Report:'tag-report', Training:'tag-training', Admin:'tag-admin', 'Plant Security':'tag-patrol', 'P&C':'tag-coord', VIP:'tag-coord', Audit:'tag-admin' };
+  return map[cat] || 'tag-admin';
+}
+
+function statusBadge(s) {
+  const map = { Completed:'#27ae60', Ongoing:'#e8a020', Escalated:'#c0392b', Pending:'#7f8c8d' };
+  return `<span style="background:${(map[s]||'#7f8c8d')}22;color:${map[s]||'#7f8c8d'};font-size:11px;padding:2px 8px;border-radius:4px;font-family:'IBM Plex Mono'">${s}</span>`;
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ===== CERTIFICATIONS =====
+let certFileName = '';
+function handleCertFile(input) {
+  if (input.files.length) {
+    certFileName = input.files[0].name;
+    document.getElementById('cert-filename').textContent = '📎 ' + certFileName;
+  }
+}
+
+function saveCertification() {
+  const name = document.getElementById('cert-name').value.trim();
+  if (!name) { toast('Enter certification name', '#c0392b'); return; }
+  const certs = DB.get('certifications');
+  certs.push({
+    id: Date.now(),
+    name,
+    org: document.getElementById('cert-org').value.trim(),
+    date: document.getElementById('cert-date').value,
+    validity: document.getElementById('cert-validity').value.trim(),
+    desc: document.getElementById('cert-desc').value.trim(),
+    num: document.getElementById('cert-num').value.trim(),
+    category: document.getElementById('cert-cat').value,
+    file: certFileName
+  });
+  DB.set('certifications', certs);
+  ['cert-name','cert-org','cert-validity','cert-desc','cert-num'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('cert-filename').textContent = '';
+  certFileName = '';
+  renderCertifications();
+  toast('Certification saved!');
+}
+
+function renderCertifications() {
+  const certs = DB.get('certifications');
+  const grid = document.getElementById('certGrid');
+  if (!certs.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎓</div><div class="empty-text">No certifications added yet</div></div>`;
+    return;
+  }
+  const catIcon = { 'Security & Safety':'🛡','Fire & Emergency':'🔥','First Aid / Medical':'🏥','Leadership & Management':'👔','Technical / IT':'💻','Compliance & Legal':'⚖️','Other':'📜' };
+  grid.innerHTML = certs.map((c, i) => `
+    <div class="card" style="position:relative">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div style="width:48px;height:48px;border-radius:10px;background:rgba(232,160,32,.12);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${catIcon[c.category]||'📜'}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px">${c.name}</div>
+          <div style="font-size:12px;color:var(--accent);margin-bottom:4px">${c.org||'—'}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:8px">
+            ${c.date ? `<span>📅 ${formatDate(c.date)}</span>` : ''}
+            ${c.validity ? `<span>⏳ ${c.validity}</span>` : ''}
+            ${c.num ? `<span>🔖 ${c.num}</span>` : ''}
+          </div>
+          <span style="background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.25);color:var(--accent);font-size:10px;padding:2px 8px;border-radius:10px;font-family:'IBM Plex Mono'">${c.category}</span>
+        </div>
+        <button class="btn-sm btn-sm-del" onclick="deleteCert(${i})" style="flex-shrink:0">🗑</button>
+      </div>
+      ${c.desc ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.6">${c.desc}</div>` : ''}
+      ${c.file ? `<div style="margin-top:8px;font-size:11px;color:var(--accent)">📎 ${c.file}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function deleteCert(idx) {
+  const certs = DB.get('certifications');
+  certs.splice(idx, 1);
+  DB.set('certifications', certs);
+  renderCertifications();
+}
+
+// ===== PASSWORD & LOCK =====
+const CORRECT_PWD = 'RIL@1305';
+const MASTER_KEY  = '9630';
+const INACTIVITY_MINS = 15;
+let lockTimer;
+
+function unlockApp() {
+  const val = document.getElementById('lockInput').value;
+  const stored = localStorage.getItem('portfolio_pwd') || CORRECT_PWD;
+  if (val === stored || val === MASTER_KEY) {
+    document.getElementById('lockScreen').style.display = 'none';
+    localStorage.setItem('portfolio_unlocked', Date.now());
+    checkPasswordAge();
+    resetLockTimer();
+    document.addEventListener('mousemove', resetLockTimer);
+    document.addEventListener('keydown', resetLockTimer);
+    document.addEventListener('click', resetLockTimer);
+  } else {
+    document.getElementById('lockError').textContent = '❌ Incorrect password. Try again.';
+    document.getElementById('lockInput').value = '';
+    setTimeout(() => document.getElementById('lockError').textContent = '', 3000);
+  }
+}
+
+function lockApp() {
+  document.getElementById('lockScreen').style.display = 'flex';
+  document.getElementById('lockInput').value = '';
+  document.getElementById('lockError').textContent = '';
+  clearTimeout(lockTimer);
+}
+
+function resetLockTimer() {
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(lockApp, INACTIVITY_MINS * 60 * 1000);
+}
+
+function showPasskeyPrompt() {
+  const key = prompt('Enter master passkey:');
+  if (key === MASTER_KEY) {
+    const newPwd = prompt('Enter new password:');
+    if (newPwd && newPwd.length >= 4) {
+      localStorage.setItem('portfolio_pwd', newPwd);
+      localStorage.setItem('portfolio_pwd_date', Date.now());
+      alert('✅ Password changed successfully! Please log in with your new password.');
+    } else {
+      alert('Password must be at least 4 characters.');
+    }
+  } else {
+    alert('❌ Invalid master passkey.');
+  }
+}
+
+function checkPasswordAge() {
+  const pwdDate = parseInt(localStorage.getItem('portfolio_pwd_date') || '0');
+  const now = Date.now();
+  const oneMonth = 30 * 24 * 60 * 60 * 1000;
+  if (pwdDate && (now - pwdDate) > oneMonth) {
+    setTimeout(() => {
+      toast('⚠️ Your password is over 1 month old. Please change it for security!', '#e8a020');
+      setTimeout(() => {
+        if (confirm('Your password is over 1 month old.\n\nWould you like to change it now?')) {
+          const newPwd = prompt('Enter new password (min 4 characters):');
+          if (newPwd && newPwd.length >= 4) {
+            localStorage.setItem('portfolio_pwd', newPwd);
+            localStorage.setItem('portfolio_pwd_date', Date.now());
+            alert('✅ Password updated successfully!');
+          }
+        }
+      }, 500);
+    }, 1500);
+  }
+  if (!pwdDate) {
+    localStorage.setItem('portfolio_pwd_date', Date.now());
+  }
+}
+
+// ===== ROSTER =====
+let currentRosterTab = 'officers';
+let pendingRosterData = null; // holds parsed data before save
+
+function switchRosterTab(tab) {
+  currentRosterTab = tab;
+  document.getElementById('roster-officers-view').style.display = tab === 'officers' ? 'block' : 'none';
+  document.getElementById('roster-acos-view').style.display = tab === 'acos' ? 'block' : 'none';
+  document.getElementById('roster-individual-view').style.display = tab === 'individual' ? 'block' : 'none';
+  document.getElementById('tab-officers-btn').className = tab === 'officers' ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('tab-acos-btn').className = tab === 'acos' ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('tab-individual-btn').className = tab === 'individual' ? 'btn btn-primary' : 'btn btn-secondary';
+  if (tab === 'individual') {
+    renderIndividualList();
+    renderAllPersonsSummary();
+  }
+}
+
+function saveRoster() {
+  if (!pendingRosterData) {
+    // Check if already have saved data
+    const rosters = DB.getObj('rosters');
+    if (rosters.officers || rosters.acos) {
+      toast('Roster already saved!', '#27ae60'); return;
+    }
+    toast('Please upload a roster file first', '#c0392b'); return;
+  }
+  const rosters = DB.getObj('rosters');
+  rosters[pendingRosterData.type] = pendingRosterData.data;
+  DB.setObj('rosters', rosters);
+  const saved = new Date().toLocaleString('en-IN');
+  document.getElementById('roster-save-status').textContent = `✅ Saved at ${saved}`;
+  toast(`${pendingRosterData.type === 'officers' ? 'Officers' : 'ACOs'} roster saved successfully!`);
+  pendingRosterData = null;
+}
+
+function handleRosterUpload(input) {
+  if (!input.files.length) return;
+  const file = input.files[0];
+  const type = document.getElementById('roster-type').value;
+  const period = document.getElementById('roster-period').value || 'Current Week';
+  const status = document.getElementById('roster-upload-status');
+  status.textContent = '⏳ Reading file...';
+  document.getElementById('roster-save-status').textContent = '⚠️ Unsaved — click Save Roster to keep this data';
+
+  if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try { parseExcelRoster(e.target.result, type, period, file.name); }
+      catch(err) { status.textContent = '❌ Error: ' + err.message; }
+    };
+    reader.readAsArrayBuffer(file);
+  } else if (file.name.endsWith('.pdf')) {
+    const rosters = DB.getObj('rosters');
+    if (!rosters[type]) rosters[type] = {};
+    rosters[type].pdfRef = file.name;
+    rosters[type].period = period;
+    DB.setObj('rosters', rosters);
+    status.textContent = `✅ PDF reference saved: ${file.name}`;
+    document.getElementById('roster-save-status').textContent = '✅ Saved';
+    renderRoster();
+  }
+}
+
+function parseExcelRoster(buffer, type, period, filename) {
+  const status = document.getElementById('roster-upload-status');
+  if (typeof XLSX === 'undefined') {
+    status.textContent = '⏳ Loading Excel parser...';
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    script.onload = () => { parseExcelRoster(buffer, type, period, filename); };
+    document.head.appendChild(script);
+    return;
+  }
+
+  const wb = XLSX.read(buffer, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+  let headerRow = -1;
+  for (let i = 0; i < raw.length; i++) {
+    const row = raw[i].map(c => String(c).trim());
+    if (row.includes('Mon') || row.includes('Tue')) { headerRow = i; break; }
+  }
+
+  let dateRow = -1;
+  for (let i = 0; i < raw.length; i++) {
+    const row = raw[i].map(c => String(c).trim());
+    const nums = row.filter(c => /^\d{1,2}$/.test(c) && parseInt(c) >= 1 && parseInt(c) <= 31);
+    if (nums.length >= 5) { dateRow = i; break; }
+  }
+
+  if (headerRow === -1) headerRow = 2;
+  if (dateRow === -1) dateRow = headerRow + 1;
+  const dataStart = Math.max(headerRow, dateRow) + 1;
+
+  const hrow = raw[headerRow] || [];
+  const drow = raw[dateRow] || [];
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let dayColumns = [];
+
+  for (let col = 0; col < hrow.length; col++) {
+    const h = String(hrow[col]).trim();
+    const d = String(drow[col]).trim();
+    if (days.includes(h) || /^\d{1,2}$/.test(d)) {
+      dayColumns.push({ col, day: days.includes(h) ? h : '', date: /^\d{1,2}$/.test(d) ? d : '' });
+    }
+  }
+
+  const officers = [];
+  let currentTeam = '';
+  for (let i = dataStart; i < raw.length; i++) {
+    const row = raw[i].map(c => String(c).replace(/[₵₽₣]/g,'').trim());
+    const sno = row[0], name = row[1];
+    if (!name || name === 'NaN') {
+      const possible = row.find(c => c.length > 5 && !/^\d+$/.test(c) && c !== 'NaN');
+      if (possible && !sno) currentTeam = possible;
+      continue;
+    }
+    if (/^(Legends|Remarks|\*)/i.test(name)) break;
+    if (/^\d+$/.test(sno) || name.length > 2) {
+      const ecNo = row[2] || '';
+      const role = row[3] || '';
+      const location = type === 'officers' ? (row[5] || row[4] || '') : (row[4] || '');
+      const agency = type === 'acos' ? (row[2] || '') : '';
+      const shifts = dayColumns.map(dc => String(raw[i][dc.col] || '').replace(/[₵₽₣]/g,'').trim() || '—');
+      officers.push({ sno: sno || String(i), name, ecNo: type === 'officers' ? ecNo : agency, role, location, shifts, team: currentTeam });
+    }
+  }
+
+  const dates = dayColumns.map(d => d.date).filter(Boolean);
+  const autoperiod = dates.length >= 2 ? `${dates[0]} to ${dates[dates.length-1]}` : period;
+  const data = { officers, dayColumns, period: period || autoperiod, filename, updatedAt: Date.now() };
+
+  // Store pending — not saved yet
+  pendingRosterData = { type, data };
+
+  // Also render immediately for preview
+  const rosters = DB.getObj('rosters');
+  rosters[type] = data;
+  DB.setObj('rosters', rosters);
+
+  status.textContent = `✅ Parsed — ${officers.length} personnel, ${dayColumns.length} days. Click 💾 Save Roster to keep permanently.`;
+  renderRoster();
+  switchRosterTab(type);
+}
+
+function shiftBadge(val) {
+  const clean = (val || '').replace(/[₵₽₣\s]/g,'').toUpperCase();
+  if (!clean || clean === '—') return `<span style="color:var(--muted);font-size:12px">—</span>`;
+  const cls = ['G','A','B','C','WO','ML','SL'].includes(clean) ? `shift-${clean}` : 'shift-WO';
+  const isLong = ['WO','ML','SL'].includes(clean);
+  return `<span class="shift-badge ${cls}" style="${isLong?'width:auto;padding:0 6px;font-size:11px':''}">${clean}</span>`;
+}
+
+function shiftTime(s) {
+  const map = { G:'0900–1730', A:'0600–1400', B:'1400–2200', C:'2200–0600', WO:'Weekly Off', ML:'Medical Leave', SL:'Sick Leave' };
+  return map[s] || s;
+}
+
+function renderRoster() {
+  const rosters = DB.getObj('rosters');
+  ['officers','acos'].forEach(type => {
+    const data = rosters[type];
+    const tbody = document.getElementById(type === 'officers' ? 'officers-tbody' : 'acos-tbody');
+    const table = document.getElementById(type === 'officers' ? 'officers-table' : 'acos-table');
+    const periodLabel = document.getElementById(type === 'officers' ? 'officers-period-label' : 'acos-period-label');
+    if (!data || !data.officers || !data.officers.length) {
+      tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Upload ${type === 'officers' ? 'Officers' : 'ACOs'} roster Excel file</div></div></td></tr>`;
+      return;
+    }
+    periodLabel.textContent = `${type === 'officers' ? 'Security Officers' : 'ACOs'} — ${data.period}`;
+    const days = data.dayColumns || [];
+    const isOfficer = type === 'officers';
+    const thead = table.querySelector('thead') || table.createTHead();
+    thead.innerHTML = `<tr>
+      <th>#</th><th>Name</th>
+      <th>${isOfficer ? 'Role / Function' : 'Agency'}</th>
+      <th>Location</th>
+      ${days.map(d => `<th>${d.day||''}<br><span style="font-size:10px;opacity:.7">${d.date||''}</span></th>`).join('')}
+    </tr>`;
+    let lastTeam = '', html = '';
+    data.officers.forEach(o => {
+      if (o.team && o.team !== lastTeam) {
+        lastTeam = o.team;
+        html += `<tr class="team-header"><td colspan="${4+days.length}">▸ ${o.team}</td></tr>`;
+      }
+      html += `<tr style="cursor:pointer" onclick="quickViewPerson('${type}','${o.name.replace(/'/g,"\\'")}')">
+        <td style="color:var(--muted)">${o.sno}</td>
+        <td style="text-align:left;font-weight:500;color:var(--accent)">${o.name}</td>
+        <td style="text-align:left;color:var(--muted);font-size:11px">${isOfficer ? o.role : o.ecNo}</td>
+        <td style="color:var(--muted);font-size:11px">${o.location||'—'}</td>
+        ${o.shifts.map(s => `<td>${shiftBadge(s)}</td>`).join('')}
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  });
+  // Show saved time if exists
+  const rosters2 = DB.getObj('rosters');
+  const anyTime = (rosters2.officers && rosters2.officers.updatedAt) || (rosters2.acos && rosters2.acos.updatedAt);
+  if (anyTime) {
+    document.getElementById('roster-save-status').textContent = `✅ Last saved: ${new Date(anyTime).toLocaleString('en-IN')}`;
+  }
+}
+
+function renderIndividualList() {
+  const type = document.getElementById('ind-roster-type').value;
+  const rosters = DB.getObj('rosters');
+  const data = rosters[type];
+  const sel = document.getElementById('ind-person');
+  sel.innerHTML = '<option value="">-- Select Person --</option>';
+  if (data && data.officers) {
+    data.officers.forEach((o, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = o.name;
+      sel.appendChild(opt);
+    });
+  }
+  document.getElementById('individual-detail-content').innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Select a person to view their shift details</div></div>`;
+  renderAllPersonsSummary();
+}
+
+function showIndividualDetail() {
+  const type = document.getElementById('ind-roster-type').value;
+  const idx = document.getElementById('ind-person').value;
+  const shiftFilter = document.getElementById('ind-shift-filter').value;
+  const rosters = DB.getObj('rosters');
+  const data = rosters[type];
+  if (!data || idx === '') {
+    document.getElementById('individual-detail-content').innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Select a person to view their shift details</div></div>`;
+    return;
+  }
+  const o = data.officers[parseInt(idx)];
+  const days = data.dayColumns || [];
+
+  // Shift counts
+  const counts = {};
+  o.shifts.forEach(s => { const k = s.replace(/[₵₽₣]/g,'').trim().toUpperCase()||'—'; counts[k]=(counts[k]||0)+1; });
+
+  let html = `
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px">
+      <div style="flex:1;min-width:200px">
+        <div style="font-family:'Bebas Neue';font-size:24px;color:var(--text)">${o.name}</div>
+        <div style="font-size:12px;color:var(--accent);margin-top:2px">${o.role || o.ecNo || ''}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">📍 ${o.location||'—'} &nbsp;|&nbsp; Team: ${o.team||'—'}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Week: ${data.period}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${Object.entries(counts).map(([k,v])=>`
+          <div style="text-align:center;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
+            ${shiftBadge(k)}
+            <div style="font-size:18px;font-family:'Bebas Neue';color:var(--text);margin-top:4px">${v}</div>
+            <div style="font-size:10px;color:var(--muted)">${k==='WO'?'Off':k==='ML'?'Med Lv':k==='SL'?'Sick':k+' Shift'}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono';letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">Day-by-Day Schedule</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px">`;
+
+  days.forEach((d, i) => {
+    const rawShift = o.shifts[i] || '—';
+    const clean = rawShift.replace(/[₵₽₣]/g,'').trim().toUpperCase();
+    if (shiftFilter && clean !== shiftFilter) {
+      html += `<div style="padding:12px 8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;text-align:center;opacity:.3">
+        <div style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono'">${d.day||''}</div>
+        <div style="font-size:11px;color:var(--muted)">${d.date||''}</div>
+        ${shiftBadge(rawShift)}
+      </div>`;
+    } else {
+      html += `<div style="padding:12px 8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;text-align:center">
+        <div style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono';margin-bottom:4px">${d.day||''}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${d.date||''}</div>
+        ${shiftBadge(rawShift)}
+        <div style="font-size:10px;color:var(--muted);margin-top:6px">${shiftTime(clean)}</div>
+      </div>`;
+    }
+  });
+  html += `</div>`;
+  document.getElementById('individual-detail-content').innerHTML = html;
+}
+
+function quickViewPerson(type, name) {
+  switchRosterTab('individual');
+  document.getElementById('ind-roster-type').value = type;
+  renderIndividualList();
+  setTimeout(() => {
+    const sel = document.getElementById('ind-person');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].text === name) { sel.value = sel.options[i].value; break; }
+    }
+    showIndividualDetail();
+  }, 100);
+}
+
+function renderAllPersonsSummary() {
+  const type = document.getElementById('ind-roster-type').value;
+  const rosters = DB.getObj('rosters');
+  const data = rosters[type];
+  const container = document.getElementById('all-persons-summary');
+  if (!data || !data.officers || !data.officers.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">No roster data available</div></div>`;
+    return;
+  }
+  const days = data.dayColumns || [];
+  let html = `<div style="overflow-x:auto"><table class="roster-table" style="width:100%;border-collapse:collapse">
+    <thead><tr>
+      <th style="text-align:left">Name</th>
+      ${days.map(d=>`<th>${d.day||''}<br><span style="font-size:10px;opacity:.7">${d.date||''}</span></th>`).join('')}
+      <th>Working Days</th><th>Weekly Off</th>
+    </tr></thead><tbody>`;
+  data.officers.forEach(o => {
+    const working = o.shifts.filter(s => { const c=s.replace(/[₵₽₣]/g,'').trim().toUpperCase(); return c&&c!=='WO'&&c!=='ML'&&c!=='SL'&&c!=='—'; }).length;
+    const offs = o.shifts.filter(s => { const c=s.replace(/[₵₽₣]/g,'').trim().toUpperCase(); return c==='WO'||c==='ML'||c==='SL'; }).length;
+    html += `<tr style="cursor:pointer" onclick="quickViewPerson('${type}','${o.name.replace(/'/g,"\\'")}')">
+      <td style="text-align:left;font-weight:500;color:var(--accent)">${o.name}</td>
+      ${o.shifts.map(s=>`<td>${shiftBadge(s)}</td>`).join('')}
+      <td style="font-weight:600;color:var(--green)">${working}</td>
+      <td style="color:var(--muted)">${offs}</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+function clearRoster() {
+  if (!confirm('Clear all roster data?')) return;
+  DB.setObj('rosters', {});
+  pendingRosterData = null;
+  document.getElementById('roster-save-status').textContent = '';
+  document.getElementById('roster-upload-status').textContent = '';
+  renderRoster();
+  toast('Roster cleared', '#c0392b');
+}
+
+// ===== THEME TOGGLE =====
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light-mode');
+  localStorage.setItem('portfolio_theme', isLight ? 'light' : 'dark');
+  updateThemeUI(isLight);
+}
+
+function updateThemeUI(isLight) {
+  const pill = document.getElementById('themePill');
+  const label = document.getElementById('themeLabel');
+  if (isLight) {
+    pill.classList.add('on');
+    label.textContent = 'Light Mode';
+  } else {
+    pill.classList.remove('on');
+    label.textContent = 'Dark Mode';
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('portfolio_theme');
+  if (saved === 'light') {
+    document.body.classList.add('light-mode');
+    updateThemeUI(true);
+  } else {
+    updateThemeUI(false);
+  }
+}
+
+// ===== GLOBAL SEARCH =====
+let searchTimeout = null;
+
+function handleGlobalSearch(query) {
+  clearTimeout(searchTimeout);
+  const clearBtn = document.getElementById('searchClearBtn');
+  const countEl = document.getElementById('searchResultCount');
+  if (!query.trim()) {
+    clearBtn.style.display = 'none';
+    countEl.textContent = '';
+    // Restore last active page
+    const last = localStorage.getItem('lastPage') || 'dashboard';
+    showPageDirect(last);
+    return;
+  }
+  clearBtn.style.display = 'block';
+  searchTimeout = setTimeout(() => runGlobalSearch(query.trim()), 250);
+}
+
+function clearGlobalSearch() {
+  document.getElementById('globalSearchInput').value = '';
+  document.getElementById('searchClearBtn').style.display = 'none';
+  document.getElementById('searchResultCount').textContent = '';
+  const last = localStorage.getItem('lastPage') || 'dashboard';
+  showPageDirect(last);
+}
+
+function showPageDirect(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  // highlight nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) n.classList.add('active');
+  });
+}
+
+function highlight(text, query) {
+  if (!text || !query) return text || '';
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return String(text).replace(new RegExp(`(${escaped})`, 'gi'), '<span class="result-highlight">$1</span>');
+}
+
+function runGlobalSearch(query) {
+  const q = query.toLowerCase();
+  const results = [];
+
+  // Search Work Log
+  const works = DB.get('works');
+  works.forEach(w => {
+    const fields = [w.title, w.description, w.category, w.location, w.people, w.observations, w.status, w.shift].join(' ').toLowerCase();
+    if (fields.includes(q)) {
+      results.push({
+        section: 'Work Log',
+        icon: '📋',
+        title: w.title,
+        detail: `${formatDate(w.date)} · ${w.shift||''} · ${w.category} · ${w.location||''}`,
+        snippet: w.description || w.observations || '',
+        action: () => { showPage_nav('worklog'); }
+      });
+    }
+  });
+
+  // Search Achievements
+  const achievements = DB.get('achievements');
+  achievements.forEach((a, i) => {
+    const fields = [a.title, a.description].join(' ').toLowerCase();
+    if (fields.includes(q)) {
+      results.push({
+        section: 'Achievements',
+        icon: '🏆',
+        title: a.title,
+        detail: formatDate(a.date),
+        snippet: a.description || '',
+        action: () => { showPage_nav('achievements'); }
+      });
+    }
+  });
+
+  // Search Gallery / Documents
+  const gallery = DB.get('gallery');
+  gallery.forEach((g, i) => {
+    const fields = [g.name, g.type, g.desc, g.file].join(' ').toLowerCase();
+    if (fields.includes(q)) {
+      results.push({
+        section: 'Documents & Gallery',
+        icon: '📁',
+        title: g.name,
+        detail: `${g.type} · ${formatDate(g.date)}`,
+        snippet: g.desc || g.file || '',
+        action: () => { showPage_nav('gallery'); }
+      });
+    }
+  });
+
+  // Search Certifications
+  const certs = DB.get('certifications');
+  certs.forEach((c, i) => {
+    const fields = [c.name, c.org, c.desc, c.category, c.num].join(' ').toLowerCase();
+    if (fields.includes(q)) {
+      results.push({
+        section: 'Certifications',
+        icon: '🎓',
+        title: c.name,
+        detail: `${c.org||''} · ${formatDate(c.date)} · ${c.category}`,
+        snippet: c.desc || '',
+        action: () => { showPage_nav('certifications'); }
+      });
+    }
+  });
+
+  // Search Profile
+  const profile = DB.getObj('profile');
+  const profileFields = [profile.name, profile.emp, profile.email, profile.contact].join(' ').toLowerCase();
+  if (profileFields.includes(q)) {
+    results.push({
+      section: 'Profile',
+      icon: '👤',
+      title: profile.name || 'Your Profile',
+      detail: `Employee ID: ${profile.emp||'—'}`,
+      snippet: profile.email || '',
+      action: () => { showPage_nav('profile'); }
+    });
+  }
+
+  // Render
+  document.getElementById('searchResultCount').textContent = `${results.length} result${results.length!==1?'s':''}`;
+  document.getElementById('search-subtitle').textContent = `${results.length} result${results.length!==1?'s':''} for "${query}"`;
+
+  const container = document.getElementById('searchResultsContainer');
+  if (!results.length) {
+    container.innerHTML = `<div class="no-results"><div style="font-size:48px;margin-bottom:12px">🔍</div><div style="font-size:14px">No results found for "<strong>${query}</strong>"</div><div style="font-size:12px;margin-top:8px;color:var(--muted)">Try searching for a task name, category, location, or person</div></div>`;
+  } else {
+    // Group by section
+    const grouped = {};
+    results.forEach(r => { if (!grouped[r.section]) grouped[r.section] = []; grouped[r.section].push(r); });
+    container.innerHTML = Object.entries(grouped).map(([section, items]) => `
+      <div style="margin-bottom:24px">
+        <div style="font-family:'IBM Plex Mono';font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)">${items[0].icon} ${section} <span style="color:var(--muted);font-size:10px">(${items.length})</span></div>
+        ${items.map((r, i) => `
+          <div class="search-result-item card" onclick="searchResultClick(${results.indexOf(r)})">
+            <div class="result-section">${r.section}</div>
+            <div class="result-title">${highlight(r.title, query)}</div>
+            <div class="result-detail">${highlight(r.detail, query)}</div>
+            ${r.snippet ? `<div class="result-detail" style="margin-top:4px">${highlight(r.snippet.slice(0,120) + (r.snippet.length>120?'...':''), query)}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+
+  // Store results for click handling
+  window._searchResults = results;
+
+  // Show search page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-search').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+}
+
+function searchResultClick(idx) {
+  const r = window._searchResults && window._searchResults[idx];
+  if (r && r.action) {
+    clearGlobalSearch();
+    r.action();
+  }
+}
+
+function showPage_nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) n.classList.add('active');
+  });
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'worklog') renderWorkLog();
+  if (id === 'achievements') renderAchievements();
+  if (id === 'gallery') renderGallery();
+  if (id === 'timeline') renderTimeline();
+  if (id === 'profile') loadProfile();
+  if (id === 'certifications') renderCertifications();
+  if (id === 'roster') renderRoster();
+  localStorage.setItem('lastPage', id);
+}
+
+// ===== INIT =====
+document.getElementById('w-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('rpt-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('g-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('cert-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('ach-date') && (document.getElementById('ach-date').value = new Date().toISOString().split('T')[0]);
+initTheme();
+loadProfile();
+renderDashboard();
+
+// Auto-lock check on load
+const lastUnlock = parseInt(localStorage.getItem('portfolio_unlocked') || '0');
+const elapsed = Date.now() - lastUnlock;
+if (elapsed < INACTIVITY_MINS * 60 * 1000 && lastUnlock > 0) {
+  document.getElementById('lockScreen').style.display = 'none';
+  checkPasswordAge();
+  resetLockTimer();
+  document.addEventListener('mousemove', resetLockTimer);
+  document.addEventListener('keydown', resetLockTimer);
+  document.addEventListener('click', resetLockTimer);
+}
+document.getElementById('lockInput').focus();
+</script>
+</body>
+</html>
